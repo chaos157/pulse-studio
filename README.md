@@ -22,7 +22,7 @@ SHA-256 checksums, setup steps, requirements and verification commands are on th
 - **Timeline** — six core tracks (Text, Adjustment, Overlays, Main Video, Audio 1, Audio 2), split, trim, snap, freeze frames, copy/paste, link/group, compound clips, 3D camera, time remap, auto beat marks, scene cuts and a launcher with 10 recent projects.
 - **Effects and transitions** — 255 effects in 14 families and 56 transitions in 7 families, all original implementations with live preview cards, settings tabs and shareable presets.
 - **Motion** — 77 animations (16 In, 12 Out, 12 Loop, 10 Combo, 27 Text), keyframes on properties, effect parameters and color, a draggable Bezier graph editor, 12 built-in curves and a custom curve library.
-- **Color and audio** — 18 grading controls in four groups, adjustment layers, clip volume keyframes, fades, waveforms, beat detection and five built-in themes with custom theme import/export.
+- **Color and audio** — 18 grading controls in four groups, adjustment layers, volume and keyframes for audio and video clips, fades, waveforms, beat detection and five built-in themes with custom theme import/export.
 - **Local AI tools** — U²-Netp background removal, YuNet Face Tracker Studio, AI Auto Center, Scene Cutter and stereo Voice Tools. Models and ONNX Runtime Web are bundled; nothing is uploaded.
 - **Export and workflow** — 360p to 4K MP4, H.264 or H.265, 24–60 fps, 10 quality levels plus custom CRF, AAC 128–320 kbps, browser frame prerendering for complex clips, autosave, `.cpjf` projects, 36 rebindable shortcuts and custom macros.
 

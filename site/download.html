@@ -86,7 +86,7 @@
               <li>Per-user install</li>
             </ul>
             <div class="dl-hash">
-              <code id="sha-setup">36c2a9b5cac9b7fdb662be0ec4a44b777ec932cb36adda9bfd946f5caffff4f0</code>
+              <code id="sha-setup">8a8a27f5cdec1392f258ee2f74b13a76ee3585c4724057754428a4a98dd96488</code>
               <button class="copy-btn" type="button" data-copy-target="sha-setup" aria-label="Copy installer SHA-256 hash">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
                 <span>Copy</span>
@@ -115,7 +115,7 @@
               <li>No installation</li>
             </ul>
             <div class="dl-hash">
-              <code id="sha-portable">c0e4ca5e07ae1fffc3fa2e53625e99215c6669493203e0f69ace40a7f7a32470</code>
+              <code id="sha-portable">ec4e08c303c116abb687f17496d77d8178dca31a9b9f78c121a7cca6b1a7fe93</code>
               <button class="copy-btn" type="button" data-copy-target="sha-portable" aria-label="Copy portable SHA-256 hash">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
                 <span>Copy</span>
@@ -237,8 +237,8 @@ Get-FileHash .\Pulse-Studio-Setup.exe -Algorithm SHA256
 Get-FileHash .\Pulse-Studio-Portable.exe -Algorithm SHA256</pre>
             </div>
             <div class="visual-note-grid" style="margin-top:14px">
-              <div class="visual-note"><strong>Installer hash</strong><span style="font-family:var(--font-mono);font-size:.68rem;overflow-wrap:anywhere">36c2a9b5cac9b7fdb662be0ec4a44b777ec932cb36adda9bfd946f5caffff4f0</span></div>
-              <div class="visual-note"><strong>Portable hash</strong><span style="font-family:var(--font-mono);font-size:.68rem;overflow-wrap:anywhere">c0e4ca5e07ae1fffc3fa2e53625e99215c6669493203e0f69ace40a7f7a32470</span></div>
+              <div class="visual-note"><strong>Installer hash</strong><span style="font-family:var(--font-mono);font-size:.68rem;overflow-wrap:anywhere">8a8a27f5cdec1392f258ee2f74b13a76ee3585c4724057754428a4a98dd96488</span></div>
+              <div class="visual-note"><strong>Portable hash</strong><span style="font-family:var(--font-mono);font-size:.68rem;overflow-wrap:anywhere">ec4e08c303c116abb687f17496d77d8178dca31a9b9f78c121a7cca6b1a7fe93</span></div>
             </div>
           </div>
         </div>
@@ -256,6 +256,7 @@ Get-FileHash .\Pulse-Studio-Portable.exe -Algorithm SHA256</pre>
           <div class="reveal" style="--delay:80ms">
             <ul class="release-list">
               <li><strong>Local video editor core.</strong> Native Rust app window, local Axum service, real-time Canvas 2D preview and a six-track timeline.</li>
+              <li><strong>Video sound control.</strong> Video clips have a Volume control for the sound inside the footage, with keyframes and mute at 0%. Extracting the audio to its own clip keeps the volume and its keyframes.</li>
               <li><strong>Large built-in libraries.</strong> 255 effects, 56 transitions, 77 animations, eight text styles, 12 graph curves and five themes.</li>
               <li><strong>Keyframes and grading.</strong> Bezier graph editor, shareable preset and curve libraries, 18 color controls and adjustment layers.</li>
               <li><strong>Local AI helpers.</strong> U²-Netp background removal, YuNet face tracking, Auto Center, Scene Cutter and stereo Voice Tools.</li>
