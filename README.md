@@ -44,7 +44,7 @@ python -m http.server 4190 --directory site --bind 127.0.0.1
 # Then open http://127.0.0.1:4190/
 ```
 
-The scroll story falls back to readable stacked cards on screens below 961 px and when `prefers-reduced-motion` is enabled.
+The scroll story falls back to readable stacked cards on screens below 961 px and when `prefers-reduced-motion` is enabled. A toggle in the header switches between the light and dark themes; the choice is saved in the browser, and the first visit follows the system setting.
 
 ## Build from source
 
