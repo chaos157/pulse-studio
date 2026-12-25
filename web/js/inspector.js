@@ -349,25 +349,60 @@ function addTimelineSection(clip, found) {
 
 /* ---------------- Properties: Transform ---------------- */
 
-function addAudioSection(clip) {
+/** Why a clip's Volume control cannot be used (empty when it can). Video
+ * clips play without sound in preview and export when frozen, reversed,
+ * time-remapped, detached or without a source audio track. */
+function volumeUnavailableReason(clip) {
+  if (clip.kind !== 'video') return '';
+  const asset = clip.assetId ? getAsset(clip.assetId) : null;
+  if (clip.freeze) return 'Freeze-frame clips are still frames and have no sound.';
+  if (!(asset && asset.hasAudio)) return 'This video has no audio track.';
+  if (clip.audioDetached) return 'This clip’s audio was extracted to a separate audio clip. Change the volume on that audio clip — this video clip stays silent.';
+  if (clip.reverse) return 'Reverse video plays without sound. Turn off <strong>Reverse Video</strong> to control the volume of normal playback.';
+  if (timeRemapActive(clip)) return 'Time-remapped video plays without sound. Turn off <strong>Enable Time Remap</strong> to control the volume of normal playback.';
+  return '';
+}
+
+function addVolumeSection(clip) {
+  const isVideo = clip.kind === 'video';
+  const unavailable = volumeUnavailableReason(clip);
+  const usable = !unavailable;
   const sec = addSection(bodyEl, 'Audio', {
     icon: 'volume',
-    action: { label: 'Reset', icon: 'refresh', title: 'Reset volume to 100% and clear volume keyframes', onClick: () => {
+    action: usable ? { label: 'Reset', icon: 'refresh', title: 'Reset volume to 100% and clear volume keyframes', onClick: () => {
       commit('Reset audio properties', () => { clip.props.volume = 100; dropKeyframes(clip, 'props.volume'); });
       toast('Audio properties reset');
-    } },
+    } } : undefined,
   });
+  if (!usable) {
+    // Silent video clips still get the section so it is clear where the
+    // volume setting is, or why it is not available.
+    const hint = document.createElement('div');
+    hint.className = 'insp-hint';
+    hint.innerHTML = unavailable;
+    sec.appendChild(hint);
+    return;
+  }
   sec.appendChild(makeValueControl({
     label: 'Volume', min: 0, max: 100, step: 1, unit: '%', def: 100,
     getValue: () => evalPath(clip, 'props.volume', clipLocalTime(clip), clip.props.volume ?? 100),
     onChange: (v) => setPathValue(clip.id, 'props.volume', v),
     keyframe: { clipId: clip.id, path: 'props.volume' },
-    hint: 'Clip volume. Click ♦ to keyframe it; Fade In / Fade Out animations add volume keyframes automatically.',
+    hint: isVideo
+      ? 'Volume of the sound inside this video clip. Click ♦ to keyframe it; 0% mutes the sound. Used in preview and MP4 export.'
+      : 'Clip volume. Click ♦ to keyframe it; Fade In / Fade Out animations add volume keyframes automatically.',
   }));
   const hint = document.createElement('div');
   hint.className = 'insp-hint';
-  hint.innerHTML = `Use <strong>Animations → In / Out</strong> (Fade In, Fade Out) to fade this audio automatically, then press <kbd>U</kbd> to fine-tune the volume keyframes and ease curves.`;
+  if (isVideo) {
+    hint.innerHTML = `The sound built into the video follows this volume in preview and MP4 export. Right-click the clip and choose <strong>Extract Audio to Audio Layer</strong> to move the sound to its own audio clip. Press <kbd>U</kbd> to edit volume keyframes and ease curves.`;
+  } else {
+    hint.innerHTML = `Use <strong>Animations → In / Out</strong> (Fade In, Fade Out) to fade this audio automatically, then press <kbd>U</kbd> to fine-tune the volume keyframes and ease curves.`;
+  }
   sec.appendChild(hint);
+}
+
+function addVoiceToolsSection(clip) {
   // AI voice tools: stereo centre/side separation (not neural source separation).
   const aiSec = addSection(bodyEl, 'AI Voice Tools', { icon: 'sparkle' });
   aiSec.appendChild(makeSegmentedControl({
@@ -1015,7 +1050,10 @@ function renderProperties(clip) {
   if (clip.kind === 'camera') { addCameraSection(clip); return; }
   if (clip.kind === 'text') addTextSection(clip);
   if (clip.kind === 'solid') addSolidSection(clip);
-  if (clip.kind === 'audio') addAudioSection(clip);
+  // Audio clips and videos show the same Volume control right below Timeline;
+  // for videos it controls the sound embedded in the source footage.
+  if (clip.kind === 'audio' || clip.kind === 'video') addVolumeSection(clip);
+  if (clip.kind === 'audio') addVoiceToolsSection(clip);
   if (clip.kind === 'compound') addCompoundSection(clip);
   addTransformSection(clip);
   if (clip.kind === 'video') addTimeRemapSection(clip);

@@ -92,7 +92,7 @@ const clipboard = { clips: null, effects: null, keyframes: null };
 export function defaultProps(kind) {
   const base = { x: 0, y: 0, scale: 100, rotation: 0, opacity: 100, blur: 0, flipH: false, flipV: false, invert: false, solidColor: '#ff5b5b', fit: 'cover', blend: 'normal', is3D: false, z: 0, tile: 0, tileScale: 100, tileOffsetX: 0, tileOffsetY: 0, tileMirror: true };
   if (kind === 'camera') return { ...base, camX: 0, camY: 0, camZ: 0, camZoom: 100, camRotX: 0, camRotY: 0, camRotZ: 0, camEnabled: true };
-  if (kind === 'audio') return { ...base, volume: 100 };
+  if (kind === 'audio' || kind === 'video') return { ...base, volume: 100 };
   if (kind === 'text') {
     return {
       ...base, text: 'Your text', fontSize: 72, color: '#ffffff',
@@ -758,7 +758,6 @@ export function addAssetToTimeline(assetId, opts = {}) {
   let start = round(opts.forceStart ? Math.max(0, desired) : findFreeStart(track, desired, dur), 3);
   const clip = makeClip(asset.kind, {
     assetId: asset.id, name: asset.name.replace(/\.[a-z0-9]+$/i, ''), start, duration: round(dur, 3), inPoint: 0,
-    props: asset.kind === 'audio' ? { volume: 100 } : {},
   });
   commit('Add clip', () => { track.clips.push(clip); track.clips.sort((a, b) => a.start - b.start); });
   selectClip(clip.id);
@@ -1174,9 +1173,16 @@ export function extractAudioFromClip(clipId) {
   if (!state.project) return false;
   const audioTrack = state.project.tracks.find((t) => t.kind === 'audio' && !t.locked && trackRangeFree(t, clip.start, clip.duration));
   let madeTrack = null;
+  // Keep the video's Volume setting (static value and keyframes) so extracting
+  // the sound does not change how loud the mix is.
+  const srcVolume = Number(clip.props && clip.props.volume);
+  const volume = Number.isFinite(srcVolume) ? srcVolume : 100;
+  const volumeKeys = (Array.isArray(clip.keyframes && clip.keyframes['props.volume']) ? clip.keyframes['props.volume'] : [])
+    .map((k) => ({ id: uid('kf'), t: k.t, value: k.value, points: Array.isArray(k.points) && k.points.length === 4 ? k.points.slice() : EASE_IN_OUT.points.slice(), easeName: k.easeName || 'Ease In Out' }));
   const audioClip = makeClip('audio', {
     assetId: clip.assetId, name: `${clip.name} (Audio)`, start: clip.start, duration: clip.duration,
-    inPoint: clip.inPoint, speed: clip.speed || 1, props: { ...defaultProps('audio'), volume: 100 },
+    inPoint: clip.inPoint, speed: clip.speed || 1, props: { ...defaultProps('audio'), volume },
+    keyframes: volumeKeys.length ? { 'props.volume': volumeKeys } : {},
   });
   commit('Extract audio', () => {
     clip.audioDetached = true;

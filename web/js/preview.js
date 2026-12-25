@@ -213,7 +213,7 @@ export function sourceTimeForClip(clip, local) {
 
 function clipVolume(clip, local) {
   const found = getClipTrack(clip.id);
-  if (found && found.track.muted) return 0;
+  if (found && (found.track.muted || found.track.hidden)) return 0;
   const raw = evalPath(clip, 'props.volume', local, clip.props && clip.props.volume != null ? clip.props.volume : 100);
   return clamp((Number(raw) || 0) / 100, 0, 1);
 }
