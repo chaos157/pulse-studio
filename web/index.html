@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Pulse Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar" id="app-topbar">
+      <div class="brand" title="Pulse Studio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="280 312 464 400" width="29" height="25" fill="none">
+            <path d="M406 340 H308 V439 M617 340 H715 V439 M406 683 H308 V583 M617 683 H715 V583" stroke="#ffffff" stroke-width="20" stroke-linecap="butt" stroke-linejoin="miter" />
+            <path d="M306 512 H392 L424 448 L458 574 L510 368 L512 655 L564 448 L599 575 L628 512 H717" stroke="#ff5434" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <div class="brand-text"><strong>Pulse</strong><span>Studio</span></div>
+      </div>
+
+      <button type="button" class="project-chip" id="project-name-btn" title="Click to rename the project">
+        <span class="project-chip-ic" id="project-chip-ic"></span>
+        <span class="project-chip-name" id="project-name-label">Loading…</span>
+      </button>
+      <span class="save-status" id="save-status" title="Your project saves automatically to the Pulse Studio data folder">
+        <span class="save-dot" id="save-dot"></span><span id="save-status-text">Loading…</span>
+      </span>
+
+      <div class="topbar-spacer"></div>
+
+      <button type="button" class="top-btn" id="top-undo" title="Undo (Ctrl+Z)" disabled><span class="top-btn-label">Undo</span></button>
+      <button type="button" class="top-btn" id="top-redo" title="Redo (Ctrl+Y)" disabled><span class="top-btn-label">Redo</span></button>
+      <span class="top-sep"></span>
+      <button type="button" class="top-btn" id="top-shortcuts" title="Keyboard shortcuts & custom actions (F1)"><span class="top-btn-label">Shortcuts</span></button>
+
+      <div class="menu-wrap">
+        <button type="button" class="top-btn top-btn-icon" id="top-more" title="Project menu" aria-haspopup="menu" aria-expanded="false"></button>
+        <div class="dropdown hidden" id="project-menu" role="menu">
+          <button type="button" class="dropdown-item" data-menu="save" role="menuitem"></button>
+          <button type="button" class="dropdown-item" data-menu="saveAs" role="menuitem"></button>
+          <button type="button" class="dropdown-item" data-menu="open" role="menuitem"></button>
+          <div class="dropdown-sep"></div>
+          <button type="button" class="dropdown-item" data-menu="new" role="menuitem"></button>
+          <button type="button" class="dropdown-item" data-menu="launcher" role="menuitem"></button>
+          <button type="button" class="dropdown-item" data-menu="rename" role="menuitem"></button>
+          <button type="button" class="dropdown-item" data-menu="demo" role="menuitem"></button>
+          <div class="dropdown-sep"></div>
+          <button type="button" class="dropdown-item" data-menu="export" role="menuitem"></button>
+          <button type="button" class="dropdown-item" data-menu="theme" role="menuitem"></button>
+          <button type="button" class="dropdown-item" data-menu="settings" role="menuitem"></button>
+          <button type="button" class="dropdown-item" data-menu="folder" role="menuitem"></button>
+          <div class="dropdown-sep"></div>
+          <button type="button" class="dropdown-item" data-menu="shortcuts" role="menuitem"></button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary top-export" id="top-export" title="Export video (Ctrl+E)"><span>Export</span></button>
+    </header>
+
+    <main class="workspace">
+      <aside class="left-panel" aria-label="Media library and tools">
+        <div class="left-tabs" id="left-tabs" role="tablist" aria-label="Libraries"></div>
+        <div class="left-pane" id="left-pane" data-tab="media"></div>
+      </aside>
+
+      <section class="center-panel">
+        <section class="preview-panel" aria-label="Preview">
+          <div class="preview-head">
+            <div class="panel-title">Preview</div>
+            <div class="preview-head-tools">
+              <label class="preview-aspect" title="Project aspect ratio & frame size">Aspect
+                <select id="project-aspect" class="mini-select" aria-label="Project aspect ratio"></select>
+              </label>
+              <span class="preview-res-label" id="preview-res-label" title="Internal preview resolution — lower resolution renders faster">854 × 480</span>
+              <select id="preview-quality" class="mini-select" title="Preview resolution — reduce it to make editing smoother" aria-label="Preview resolution">
+                <option value="360p">Preview 360p</option>
+                <option value="480p" selected>Preview 480p</option>
+                <option value="720p">Preview 720p</option>
+                <option value="1080p">Preview 1080p</option>
+              </select>
+            </div>
+          </div>
+          <div class="preview-viewport" id="preview-viewport">
+            <div class="preview-stage" id="preview-stage">
+              <canvas id="preview-canvas" width="854" height="480"></canvas>
+              <div class="preview-empty" id="preview-empty">
+                <div class="preview-empty-ic"></div>
+                <strong>Your story starts here</strong>
+                <span>Add video, images or audio from the Media tab, or drag files into the media pool.</span>
+                <button type="button" class="btn btn-primary btn-sm" id="preview-empty-add">Open Media Pool</button>
+              </div>
+            </div>
+          </div>
+          <div class="preview-transport">
+            <div class="transport-group transport-time">
+              <span class="time-current" id="preview-timecode">00:00:00</span>
+              <span class="time-sep">/</span>
+              <span class="time-total" id="preview-duration">00:00:00</span>
+            </div>
+            <div class="transport-group transport-controls">
+              <button type="button" class="transport-btn" id="btn-prev-frame" title="Previous frame (Left arrow)" aria-label="Previous frame"></button>
+              <button type="button" class="transport-btn transport-play" id="btn-play" title="Play (Space)" aria-label="Play or pause"></button>
+              <button type="button" class="transport-btn" id="btn-next-frame" title="Next frame (Right arrow)" aria-label="Next frame"></button>
+              <button type="button" class="transport-btn" id="btn-loop" title="Loop playback (L)" aria-label="Loop playback"></button>
+            </div>
+            <div class="transport-group transport-zoom">
+              <button type="button" class="icon-btn" id="btn-preview-zoom-out" title="Zoom preview out" aria-label="Zoom preview out"></button>
+              <input type="range" id="preview-zoom-range" class="preview-zoom-range" min="0.25" max="4" step="0.05" value="1" aria-label="Preview zoom">
+              <button type="button" class="icon-btn" id="btn-preview-zoom-in" title="Zoom preview in" aria-label="Zoom preview in"></button>
+              <span class="preview-zoom-label" id="preview-zoom-label">Fit</span>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-preview-fit" title="Fit preview to window">Fit</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="timeline-panel" id="timeline-panel" aria-label="Timeline">
+          <div class="tl-toolbar" id="tl-toolbar"></div>
+          <div class="tl-body">
+            <div class="tl-headers" id="tl-headers">
+              <div class="tl-corner"><span class="tl-corner-label">TRACKS</span></div>
+              <div id="tl-track-heads" class="tl-track-heads"></div>
+              <div class="tl-kf-heads hidden" id="tl-kf-heads"></div>
+              <div class="tl-head-spacer"></div>
+            </div>
+            <div class="tl-scroll" id="tl-scroll">
+              <div class="tl-content" id="tl-content">
+                <div class="tl-ruler" id="tl-ruler"></div>
+                <div class="tl-markers" id="tl-markers"></div>
+                <div class="tl-tracks" id="tl-tracks"></div>
+                <div class="tl-kf-area hidden" id="tl-kf-area"></div>
+                <div class="tl-end-spacer"></div>
+                <div class="tl-playhead" id="tl-playhead">
+                  <div class="tl-playhead-cap"><span class="tl-playhead-label"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="graph-editor hidden" id="graph-editor"></div>
+        </section>
+      </section>
+
+      <aside class="right-panel" aria-label="Properties and settings">
+        <div class="right-tabs" id="right-tabs" role="tablist" aria-label="Clip settings"></div>
+        <div class="right-body" id="right-body"></div>
+      </aside>
+    </main>
+
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+    <div id="launcher-root" class="hidden"></div>
+    <div id="modal-root"></div>
+  </div>
+
+  <script src="/static/vendor/ort.min.js"></script>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

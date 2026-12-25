@@ -1,0 +1,11 @@
+/target/
+/dist/
+/.cutflow-data/
+/.pulse-data/
+/data/
+/.freebuff/
+/.cloud-attachments/
+/.planning/
+/assets/tools/*.exe
+*.log
+.DS_Store
