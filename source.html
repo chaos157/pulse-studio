@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Source code — Pulse Studio</title>
+  <meta name="description" content="Pulse Studio source code: Rust backend, Canvas 2D editor, local FFmpeg export, architecture, repository tour and build instructions. MIT licensed on GitHub.">
+  <meta name="theme-color" content="#f7f3ed">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Source code — Pulse Studio">
+  <meta property="og:description" content="Open source under the MIT license. Rust, Axum, WebView2, Canvas 2D and FFmpeg. Clone it and build it yourself.">
+  <meta property="og:image" content="https://chaos157.github.io/pulse-studio/assets/screenshots/editor.jpg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Pulse Studio home">
+        <img src="assets/logo.svg" width="34" height="34" alt="">
+        <span>Pulse <em>Studio</em></span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="download.html">Download</a>
+        <a href="source.html" aria-current="page">Source</a>
+        <a href="info.html">Info</a>
+        <a class="nav-github" href="https://github.com/chaos157/pulse-studio" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.2-.02-2.18-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.78-.01 3.16 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-controls="navLinks" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <p class="eyebrow"><span class="dot"></span>Source code</p>
+        <h1>Open source.<br><span class="grad-text">Built in the open.</span></h1>
+        <p class="page-lead">Pulse Studio is a Rust desktop app with a Canvas 2D editor inside a native WebView. The full source lives on GitHub under the MIT license — no obfuscated core, no hidden cloud service.</p>
+        <div class="page-meta">
+          <span class="pill"><strong>MIT</strong> license</span>
+          <span class="pill"><strong>Rust</strong> 1.92+</span>
+          <span class="pill"><strong>48</strong> Rust tests passing</span>
+          <span class="pill"><strong>No Node</strong> build step</span>
+          <span class="pill"><strong>No CDN</strong> dependencies</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight">
+      <div class="container">
+        <div class="repo-card reveal">
+          <div class="repo-id">
+            <span class="repo-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.2-.02-2.18-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.78-.01 3.16 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            </span>
+            <div>
+              <strong>github.com/chaos157/pulse-studio</strong>
+              <span>Rust video editor · main branch · MIT license</span>
+            </div>
+          </div>
+          <div class="repo-actions">
+            <a class="btn btn-primary" href="https://github.com/chaos157/pulse-studio" target="_blank" rel="noopener">Open on GitHub</a>
+            <a class="btn btn-outline" href="https://github.com/chaos157/pulse-studio/issues" target="_blank" rel="noopener">Issues</a>
+            <a class="btn btn-outline" href="https://github.com/chaos157/pulse-studio/releases" target="_blank" rel="noopener">Releases</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Architecture</span>
+          <h2 class="section-title">How it fits together.</h2>
+          <p class="section-lead">Three layers, one local process. The desktop window displays the editor UI, which talks over loopback HTTP to a Rust service that owns files, analysis and FFmpeg.</p>
+        </div>
+        <div class="arch-grid reveal">
+          <article class="arch-card">
+            <span class="arch-label">Frontend · web/</span>
+            <h3>Editor UI + Canvas 2D</h3>
+            <p>Plain HTML, CSS and JavaScript embedded into the release binary. No framework, no bundler, no Node build step.</p>
+            <ul>
+              <li>Canvas 2D compositor for real-time preview</li>
+              <li>Timeline, library, inspector and graph editor modules</li>
+              <li>ONNX Runtime Web for local AI models</li>
+            </ul>
+          </article>
+          <div class="arch-arrow" aria-hidden="true">→<span>talks to</span></div>
+          <article class="arch-card">
+            <span class="arch-label">Backend · src/</span>
+            <h3>Local Rust service</h3>
+            <p>Axum serves the UI and API on <span class="inline-code">127.0.0.1</span> using an ephemeral port. Tao and Wry host the native window.</p>
+            <ul>
+              <li><span class="inline-code">media.rs</span> — import, probe, thumbs, waveforms</li>
+              <li><span class="inline-code">analysis.rs</span> — beat and scene detection</li>
+              <li><span class="inline-code">libraries.rs</span> — presets, graphs, shortcuts, projects</li>
+              <li><span class="inline-code">export.rs</span> — FFmpeg filter graphs and jobs</li>
+            </ul>
+          </article>
+          <div class="arch-arrow" aria-hidden="true">→<span>runs</span></div>
+          <article class="arch-card">
+            <span class="arch-label">Engines · local</span>
+            <h3>FFmpeg + JSON storage</h3>
+            <p>FFmpeg and FFprobe handle decoding, probing and final encoding. Libraries and projects remain human-readable JSON files.</p>
+            <ul>
+              <li>MP4 output in H.264 or H.265 up to 4K</li>
+              <li>Beat onset, tempo and scene comparison in Rust</li>
+              <li>Browser frame prerender for complex effects</li>
+            </ul>
+          </article>
+        </div>
+        <div class="stack-chips reveal" aria-label="Technology stack">
+          <span>Rust 1.92+</span><span>Axum 0.8</span><span>Tokio</span><span>Wry + Tao</span><span>WebView2</span><span>Canvas 2D</span><span>FFmpeg + FFprobe</span><span>ONNX Runtime Web</span><span>U²-Netp</span><span>YuNet</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tinted" id="repository">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Repository tour</span>
+          <h2 class="section-title">A small map of the code.</h2>
+          <p class="section-lead">Everything is organized by responsibility: the Rust service, the editor frontend, the Windows installer and this static website.</p>
+        </div>
+        <div class="split">
+          <div class="reveal">
+            <pre class="tree"><span class="d">pulse-studio/</span>
+├─ <span class="d">src/</span>          <span class="c">Rust app: media, analysis, libraries, export, server</span>
+├─ <span class="d">web/</span>          <span class="c">Editor UI: HTML, CSS, Canvas 2D, JS modules</span>
+├─ <span class="d">installer/</span>    <span class="c">Per-user setup and uninstall wizards</span>
+├─ <span class="d">assets/</span>       <span class="c">Icon, stock images, demo clips</span>
+│  └─ tools/     <span class="c">FFmpeg + FFprobe for bundled builds (not in Git)</span>
+├─ <span class="d">scripts/</span>      <span class="c">build-setup.sh, make_demo_media.sh</span>
+├─ <span class="d">site/</span>         <span class="c">This website, published with GitHub Pages</span>
+├─ <span class="d">docs/</span>         <span class="c">Design record and implementation notes</span>
+├─ Cargo.toml    <span class="c">Workspace manifest and release profile</span>
+└─ LICENSE       <span class="c">MIT</span></pre>
+            <div class="notice" style="margin-top:18px">
+              <p><strong>Big binaries stay out of Git.</strong> The finished EXEs are attached to GitHub Releases. The two bundled media tools (<span class="inline-code">ffmpeg.exe</span> and <span class="inline-code">ffprobe.exe</span>, about 97 MB each) are not committed. Put your own copies in <span class="inline-code">assets/tools/</span> before a bundled build.</p>
+            </div>
+          </div>
+          <div class="reveal" style="--delay:80ms">
+            <div class="grid-2">
+              <div class="card">
+                <span class="card-num">01 / Rust service</span>
+                <h3>src/</h3>
+                <p>Seven modules cover the local server, media indexing, beat and scene analysis, JSON libraries, export jobs, shared state and embedded web assets.</p>
+              </div>
+              <div class="card">
+                <span class="card-num">02 / Editor frontend</span>
+                <h3>web/</h3>
+                <p>Modular JavaScript with no dependencies: renderer, preview, timeline, inspector, keyframes, graph editor, library, effects, AI helpers and export dialog.</p>
+              </div>
+              <div class="card">
+                <span class="card-num">03 / Installer</span>
+                <h3>installer/</h3>
+                <p>A small Rust workspace member that builds the setup wizard and uninstaller. It writes shortcuts and registers the app under the current user.</p>
+              </div>
+              <div class="card">
+                <span class="card-num">04 / Website</span>
+                <h3>site/</h3>
+                <p>The static site you are reading now. Plain HTML, CSS and JavaScript with no external requests, served from a separate Pages branch.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="build">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Build from source</span>
+          <h2 class="section-title">Clone it. Build it. Run it.</h2>
+          <p class="section-lead">You need Rust 1.92 or newer and Git. The standard build uses FFmpeg and FFprobe from your PATH; the bundled build embeds them into the EXE.</p>
+        </div>
+        <div class="build-grid">
+          <article class="build-card reveal">
+            <h3>Standard build</h3>
+            <p>Best for development. The release binary embeds the web UI and expects <span class="inline-code">ffmpeg</span> and <span class="inline-code">ffprobe</span> on your PATH.</p>
+            <div class="code-wrap">
+              <button class="copy-btn" type="button" data-copy-target="cmd-build" aria-label="Copy standard build commands">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                <span>Copy</span>
+              </button>
+              <pre class="code-block" id="cmd-build">git clone https://github.com/chaos157/pulse-studio.git
+cd pulse-studio
+cargo test
+cargo build --release --bin pulse-studio</pre>
+            </div>
+            <p class="build-note">The app is written to <span class="inline-code">target/release/pulse-studio.exe</span>. For v0.1.0, <span class="inline-code">cargo test</span> ran 48 tests: 48 passed, 0 failed. To run the app headless as a local web server for browser testing, pass <span class="inline-code">--server-only --port 4188</span>.</p>
+          </article>
+
+          <article class="build-card reveal" style="--delay:90ms">
+            <h3>Bundled build + installer</h3>
+            <p>This is how the release files are made. It embeds FFmpeg and FFprobe, then builds the app, uninstaller and setup wizard.</p>
+            <div class="code-wrap">
+              <button class="copy-btn" type="button" data-copy-target="cmd-bundled" aria-label="Copy bundled build commands">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                <span>Copy</span>
+              </button>
+              <pre class="code-block" id="cmd-bundled"><span class="c"># 1. Put ffmpeg.exe and ffprobe.exe in assets/tools/</span>
+cargo build --release --features bundled-tools --bin pulse-studio
+
+<span class="c"># 2. Build the app, uninstaller and setup wizard</span>
+bash scripts/build-setup.sh
+
+<span class="c"># 3. Release copies live in target/release/</span>
+<span class="c">#    pulse-studio-setup.exe → dist/Pulse-Studio-Setup.exe</span></pre>
+            </div>
+            <p class="build-note">Run the build script from Git Bash or WSL. The setup project lives in <span class="inline-code">installer/</span> with its own Cargo manifest. The script's outputs are in <span class="inline-code">target/release</span>; copy the setup EXE to <span class="inline-code">dist/</span> for a release upload.</p>
+          </article>
+        </div>
+        <div class="notice reveal" style="margin-top:22px">
+          <p><strong>Windows command-line options.</strong> <span class="inline-code">pulse-studio --server-only</span> runs just the local server, <span class="inline-code">--port &lt;port&gt;</span> picks a fixed loopback port, and <span class="inline-code">--data-dir &lt;folder&gt;</span> points the app at a different library folder. The setup wizard also supports <span class="inline-code">--silent</span> and <span class="inline-code">--install-dir &lt;folder&gt;</span>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tinted" id="data">
+      <div class="container">
+        <div class="split">
+          <div class="reveal">
+            <span class="section-kicker">Data &amp; privacy</span>
+            <h2>Where your work lives.</h2>
+            <p>Pulse Studio keeps everything in one visible data folder. The default is <span class="inline-code">%USERPROFILE%\Videos\Pulse Studio</span>. Set <span class="inline-code">PULSE_DATA_DIR</span> to put it somewhere else; the older <span class="inline-code">CUTFLOW_DATA_DIR</span> variable still works.</p>
+            <ul class="check-list spaced">
+              <li>The local server binds to <span class="inline-code">127.0.0.1</span> only and uses an ephemeral port.</li>
+              <li>No telemetry, no analytics, no account system and no cloud sync.</li>
+              <li>ONNX models and runtime are bundled; AI tools never call an external API.</li>
+              <li>The editor opens no external fonts, scripts or stylesheets.</li>
+            </ul>
+          </div>
+          <div class="reveal" style="--delay:80ms">
+            <ul class="data-list">
+              <li><code>projects/</code><span>autosave and <code>.cpjf</code> working files</span></li>
+              <li><code>media/</code><span>imported copies of your footage</span></li>
+              <li><code>thumbs/</code><span>generated thumbnails</span></li>
+              <li><code>presets/</code><span>effect, keyframe and look presets as JSON</span></li>
+              <li><code>graphs/</code><span>custom Bezier curve library</span></li>
+              <li><code>exports/</code><span>finished MP4 files by default</span></li>
+              <li><code>shortcuts.json · settings.json</code><span>bindings, themes and folders</span></li>
+              <li><code>tools/</code><span>unpacked FFmpeg and FFprobe for bundled builds</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="notes">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Engineering notes</span>
+          <h2 class="section-title">A few choices worth knowing.</h2>
+        </div>
+        <div class="grid-4">
+          <article class="card reveal">
+            <span class="card-num">01 / Embedded UI</span>
+            <h3>Release builds carry the UI</h3>
+            <p>In release, HTML, CSS, JavaScript, the favicon and model files are compiled into the binary with <span class="inline-code">include_str!</span> and <span class="inline-code">include_bytes!</span>. Debug builds serve the same files from disk for fast iteration.</p>
+          </article>
+          <article class="card reveal" style="--delay:60ms">
+            <span class="card-num">02 / Rendering</span>
+            <h3>Preview in Canvas, finish in FFmpeg</h3>
+            <p>The browser compositor draws live edits with Canvas 2D. For export, native filters go through FFmpeg filter graphs, while frame-rendered effects are uploaded to the local service as pre-rendered frames.</p>
+          </article>
+          <article class="card reveal" style="--delay:120ms">
+            <span class="card-num">03 / Export safety</span>
+            <h3>Options are whitelisted</h3>
+            <p>Export requests never become raw FFmpeg arguments. Resolution, codec, quality, speed and audio bitrate are validated against fixed lists. Jobs stay in local state for progress polling.</p>
+          </article>
+          <article class="card reveal" style="--delay:180ms">
+            <span class="card-num">04 / Files</span>
+            <h3>Readable by design</h3>
+            <p>Presets, graph curves, shortcuts and projects are plain JSON. You can inspect them, back them up, edit them by hand, or share them without exporting from the app.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band compact">
+      <div class="container cta-compact-inner">
+        <div>
+          <p class="eyebrow light"><span class="dot"></span>Clone it, build it, make it yours</p>
+          <h2>MIT licensed. Yours to improve.</h2>
+          <p>Open an issue for bugs, start a discussion with ideas, or send a focused pull request.</p>
+        </div>
+        <div class="button-row">
+          <a class="btn btn-primary btn-lg" href="https://github.com/chaos157/pulse-studio" target="_blank" rel="noopener">Open GitHub repository</a>
+          <a class="btn btn-light-outline btn-lg" href="download.html">Download the app</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Pulse Studio home">
+            <img src="assets/logo.svg" width="34" height="34" alt="">
+            <span>Pulse <em>Studio</em></span>
+          </a>
+          <p>A fast, local video editor for Windows. Real-time preview, deep controls and no cloud lock-in.</p>
+          <div class="footer-tags"><span>v0.1.0</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="download.html">Download</a></li>
+            <li><a href="index.html#explore">Browse categories</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Project</h3>
+          <ul>
+            <li><a href="source.html">Source code</a></li>
+            <li><a href="https://github.com/chaos157/pulse-studio/releases" target="_blank" rel="noopener">Releases</a></li>
+            <li><a href="https://github.com/chaos157/pulse-studio/issues" target="_blank" rel="noopener">Report an issue</a></li>
+            <li><a href="info.html">Additional information</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Small print</h3>
+          <ul>
+            <li><a href="https://github.com/chaos157/pulse-studio/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a></li>
+            <li><a href="info.html#limits">Limitations</a></li>
+            <li><a href="info.html#credits">Credits</a></li>
+            <li><a href="download.html#verify">Verify a download</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Pulse Studio · Built by chaos157</span>
+        <span>Rust · FFmpeg · WebView2 · Canvas 2D</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

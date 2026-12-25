@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulse Studio — A fast, local video editor for Windows</title>
+  <meta name="description" content="Pulse Studio is a free, local video editor for Windows with real-time preview, 255 effects, 77 animations, keyframe graphs, on-device AI tools and 4K export. Installer and portable build included.">
+  <meta name="theme-color" content="#f7f3ed">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Pulse Studio — Make every frame feel alive.">
+  <meta property="og:description" content="A fast, local video editor for Windows. 255 effects, 77 animations, keyframe graphs, on-device AI tools and 4K export. Free and open source.">
+  <meta property="og:url" content="https://chaos157.github.io/pulse-studio/">
+  <meta property="og:image" content="https://chaos157.github.io/pulse-studio/assets/screenshots/editor.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Pulse Studio home">
+        <img src="assets/logo.svg" width="34" height="34" alt="">
+        <span>Pulse <em>Studio</em></span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="features.html">Features</a>
+        <a href="download.html">Download</a>
+        <a href="source.html">Source</a>
+        <a href="info.html">Info</a>
+        <a class="nav-github" href="https://github.com/chaos157/pulse-studio" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.2-.02-2.18-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.78-.01 3.16 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          GitHub
+        </a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Menu" aria-controls="navLinks" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span>Pulse Studio 0.1.0 · Available for Windows</p>
+          <h1>Make every frame<br><span class="grad-text">feel alive.</span></h1>
+          <p class="hero-lead">A fast, local video editor for Windows. Real-time preview, 255 effects, keyframe graphs, on-device AI tools and 4K export — with no account, no watermark and no cloud.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.0/Pulse-Studio-Setup.exe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Download for Windows <span class="btn-size">223 MB</span>
+            </a>
+            <a class="btn btn-outline btn-lg" href="source.html">View source code</a>
+          </div>
+          <ul class="hero-meta" aria-label="Highlights">
+            <li>Installer + portable EXE</li>
+            <li>Free and open source</li>
+            <li>Works offline</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <div class="app-window hero-app">
+            <div class="app-bar" aria-hidden="true">
+              <span class="traffic"><i></i><i></i><i></i></span>
+              <span class="app-bar-title">Pulse Studio — Coastal Escape.cpjf</span>
+              <span class="app-bar-tag">Windows desktop app</span>
+            </div>
+            <img src="assets/screenshots/editor.jpg" width="1440" height="900" alt="Pulse Studio editor with a forest video in the preview, a multi-track timeline and a keyframe editor." fetchpriority="high">
+          </div>
+          <div class="float-card float-a" aria-hidden="true"><span class="float-num">255</span><span>effects built in</span></div>
+          <div class="float-card float-b" aria-hidden="true"><span class="float-badge"><i></i>Runs entirely on your PC</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-band" aria-label="Pulse Studio at a glance">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat"><span class="stat-num" data-count="255">255</span><span class="stat-label">effects in 14 families</span></div>
+          <div class="stat"><span class="stat-num" data-count="56">56</span><span class="stat-label">transitions across 7 families</span></div>
+          <div class="stat"><span class="stat-num" data-count="77">77</span><span class="stat-label">animations, 27 for text</span></div>
+          <div class="stat"><span class="stat-num" data-count="36">36</span><span class="stat-label">rebindable shortcuts</span></div>
+          <div class="stat"><span class="stat-num">4K</span><span class="stat-label">MP4 export, H.264 or H.265</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pinned scroll story -->
+    <section class="story" id="story" aria-labelledby="story-title">
+      <div class="story-sticky">
+        <div class="container">
+          <div class="story-head">
+            <div>
+              <p class="eyebrow"><span class="dot"></span>Scroll the edit</p>
+              <h2 id="story-title">One editor. <span class="grad-text">Every step.</span></h2>
+            </div>
+            <p class="story-lead">Keep scrolling. The workspace moves with you, from the first cut to the final export.</p>
+          </div>
+
+          <div class="story-grid">
+            <div class="story-copy">
+              <article class="story-panel is-active" data-chapter="0" aria-hidden="false">
+                <span class="story-kicker">01 · Timeline</span>
+                <h3>Cut, layer and lock.</h3>
+                <p>A six-track timeline built for real edits. Trim, snap, split and freeze frames without losing your place.</p>
+                <ul class="chip-row">
+                  <li class="chip">Split &amp; trim</li>
+                  <li class="chip">Freeze frames</li>
+                  <li class="chip">Beat markers</li>
+                  <li class="chip">Scene cuts</li>
+                  <li class="chip">Compound clips</li>
+                </ul>
+                <a class="text-link" href="features.html#edit">Explore the timeline</a>
+                <img class="story-mobile-img" src="assets/screenshots/editor.jpg" width="1440" height="900" loading="lazy" alt="Pulse Studio timeline with keyframes open under a selected video clip.">
+              </article>
+
+              <article class="story-panel" data-chapter="1" aria-hidden="true">
+                <span class="story-kicker">02 · Effects &amp; transitions</span>
+                <h3>255 effects. 56 transitions.</h3>
+                <p>From film looks to glitch, distortion and light. Every card previews the real effect before you apply it.</p>
+                <ul class="chip-row">
+                  <li class="chip">14 effect families</li>
+                  <li class="chip">Live preview cards</li>
+                  <li class="chip">Stackable settings</li>
+                  <li class="chip">My Presets</li>
+                  <li class="chip">7 transition families</li>
+                </ul>
+                <a class="text-link" href="features.html#effects">Browse the effects shelf</a>
+                <img class="story-mobile-img" src="assets/screenshots/effects.jpg" width="1440" height="900" loading="lazy" alt="Pulse Studio effects library with live preview thumbnails.">
+              </article>
+
+              <article class="story-panel" data-chapter="2" aria-hidden="true">
+                <span class="story-kicker">03 · Animations &amp; keyframes</span>
+                <h3>Motion that follows your curve.</h3>
+                <p>Apply 77 ready-made animations, then refine every value with keyframes, a Bezier graph and easing presets.</p>
+                <ul class="chip-row">
+                  <li class="chip">In · Out · Loop · Combo</li>
+                  <li class="chip">27 text animations</li>
+                  <li class="chip">Bezier graph editor</li>
+                  <li class="chip">Custom curve library</li>
+                  <li class="chip">Keyframe drag</li>
+                </ul>
+                <a class="text-link" href="features.html#motion">See animation tools</a>
+                <img class="story-mobile-img" src="assets/screenshots/animations.jpg" width="1440" height="900" loading="lazy" alt="Pulse Studio animations library showing animated preview cards.">
+              </article>
+
+              <article class="story-panel" data-chapter="3" aria-hidden="true">
+                <span class="story-kicker">04 · Color &amp; finishing</span>
+                <h3>Grade every frame with intent.</h3>
+                <p>Eighteen controls for light, color, detail and focus. Save a full video look and reuse it on the next cut.</p>
+                <ul class="chip-row">
+                  <li class="chip">Exposure &amp; contrast</li>
+                  <li class="chip">Temperature &amp; tint</li>
+                  <li class="chip">Sharpen &amp; clarity</li>
+                  <li class="chip">Grain &amp; vignette</li>
+                  <li class="chip">Adjustment layers</li>
+                </ul>
+                <a class="text-link" href="features.html#color">Look at color controls</a>
+                <img class="story-mobile-img" src="assets/screenshots/color.jpg" width="1440" height="900" loading="lazy" alt="Pulse Studio color correction tab with light and color sliders.">
+              </article>
+
+              <article class="story-panel" data-chapter="4" aria-hidden="true">
+                <span class="story-kicker">05 · Export</span>
+                <h3>Finish in up to 4K.</h3>
+                <p>Render MP4 with H.264 or H.265, 24–60 fps and audio up to 320 kbps. FFmpeg does the heavy lifting locally.</p>
+                <ul class="chip-row">
+                  <li class="chip">360p to 4K</li>
+                  <li class="chip">H.264 / H.265</li>
+                  <li class="chip">10 quality levels</li>
+                  <li class="chip">Live progress</li>
+                  <li class="chip">Local FFmpeg</li>
+                </ul>
+                <a class="text-link" href="features.html#export">Review export options</a>
+                <img class="story-mobile-img" src="assets/screenshots/export.jpg" width="1440" height="900" loading="lazy" alt="Pulse Studio export dialog with resolution, codec, quality and audio options.">
+              </article>
+            </div>
+
+            <div class="story-visual" aria-hidden="true">
+              <div class="app-window story-frame">
+                <div class="app-bar">
+                  <span class="traffic"><i></i><i></i><i></i></span>
+                  <span class="app-bar-title">Pulse Studio — Live workspace</span>
+                  <span class="app-bar-tag">Real app views</span>
+                </div>
+                <div class="story-shots">
+                  <img class="story-shot is-active" data-shot="0" src="assets/screenshots/editor.jpg" width="1440" height="900" alt="">
+                  <img class="story-shot" data-shot="1" src="assets/screenshots/effects.jpg" width="1440" height="900" loading="lazy" alt="">
+                  <img class="story-shot" data-shot="2" src="assets/screenshots/animations.jpg" width="1440" height="900" loading="lazy" alt="">
+                  <img class="story-shot" data-shot="3" src="assets/screenshots/color.jpg" width="1440" height="900" loading="lazy" alt="">
+                  <img class="story-shot" data-shot="4" src="assets/screenshots/export.jpg" width="1440" height="900" loading="lazy" alt="">
+                </div>
+              </div>
+              <div class="story-steps" aria-label="Feature chapters">
+                <button class="story-step" type="button" aria-current="true"><span>01</span>Timeline</button>
+                <button class="story-step" type="button"><span>02</span>Effects</button>
+                <button class="story-step" type="button"><span>03</span>Motion</button>
+                <button class="story-step" type="button"><span>04</span>Color</button>
+                <button class="story-step" type="button"><span>05</span>Export</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category explorer -->
+    <section class="explore" id="explore" aria-labelledby="explore-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span class="dot"></span>Browse by category</p>
+          <h2 class="section-title" id="explore-title">Six ways to <span class="grad-text">make it yours.</span></h2>
+          <p class="section-lead">Pick a category to see what is inside. Every feature below is included in the free download.</p>
+        </div>
+
+        <div class="explorer reveal">
+          <div class="explorer-tabs" role="tablist" aria-label="Feature categories" aria-orientation="vertical">
+            <button class="explorer-tab" type="button" role="tab" id="tab-edit" aria-controls="panel-edit" aria-selected="true"><span>01</span>Edit &amp; timeline</button>
+            <button class="explorer-tab" type="button" role="tab" id="tab-effects" aria-controls="panel-effects" aria-selected="false" tabindex="-1"><span>02</span>Effects &amp; transitions</button>
+            <button class="explorer-tab" type="button" role="tab" id="tab-motion" aria-controls="panel-motion" aria-selected="false" tabindex="-1"><span>03</span>Motion &amp; keyframes</button>
+            <button class="explorer-tab" type="button" role="tab" id="tab-color" aria-controls="panel-color" aria-selected="false" tabindex="-1"><span>04</span>Color &amp; audio</button>
+            <button class="explorer-tab" type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1"><span>05</span>Local AI tools</button>
+            <button class="explorer-tab" type="button" role="tab" id="tab-export" aria-controls="panel-export" aria-selected="false" tabindex="-1"><span>06</span>Export &amp; workflow</button>
+          </div>
+
+          <div class="explorer-panels">
+            <article class="explorer-panel is-active" role="tabpanel" id="panel-edit" aria-labelledby="tab-edit">
+              <div class="explorer-copy">
+                <span class="category-kicker">Edit &amp; timeline</span>
+                <h3>A timeline that keeps up.</h3>
+                <p>Six core tracks, precise trim tools and markers that come from the audio itself. It feels light, even when the edit gets deep.</p>
+                <ul class="check-list">
+                  <li>Text, Adjustment, Overlays, Main Video and two Audio tracks</li>
+                  <li>Split, trim, snap, duplicate, link, group and compound clips</li>
+                  <li>Freeze frame, solid layers, text styles and a 3D camera</li>
+                  <li>Auto beat marks and scene-change cuts from Rust analysis</li>
+                  <li>Launcher with the 10 most recent <code>.cpjf</code> projects</li>
+                </ul>
+                <a class="text-link" href="features.html#edit">See timeline features</a>
+              </div>
+              <div class="explorer-visual">
+                <img src="assets/screenshots/editor.jpg" width="1440" height="900" loading="lazy" alt="Pulse Studio editor with media pool, preview, multi-track timeline and properties.">
+              </div>
+            </article>
+
+            <article class="explorer-panel" role="tabpanel" id="panel-effects" aria-labelledby="tab-effects" hidden>
+              <div class="explorer-copy">
+                <span class="category-kicker">Effects &amp; transitions</span>
+                <h3>A full shelf, already installed.</h3>
+                <p>255 effects and 56 transitions, all original implementations. Cards render live previews on sample pictures, so you can judge a look before you use it.</p>
+                <ul class="check-list">
+                  <li>255 effects across 14 families, from AE Classics to Retro &amp; Glitch</li>
+                  <li>56 transitions across 7 families: Basic, Motion, Blur, Mask, Light and more</li>
+                  <li>Real picture previews instead of static icons</li>
+                  <li>Separate settings tab for every effect you add</li>
+                  <li>Save, search, export and import your own presets</li>
+                </ul>
+                <a class="text-link" href="features.html#effects">See effects and transitions</a>
+              </div>
+              <div class="explorer-visual">
+                <img src="assets/screenshots/effects.jpg" width="1440" height="900" loading="lazy" alt="Pulse Studio effects library showing Vibrance, Warm Tone, Cinematic and other effect cards.">
+              </div>
+            </article>
+
+            <article class="explorer-panel" role="tabpanel" id="panel-motion" aria-labelledby="tab-motion" hidden>
+              <div class="explorer-copy">
+                <span class="category-kicker">Motion &amp; keyframes</span>
+                <h3>Ready-made motion. Hand-tuned curves.</h3>
+                <p>Start with an animation preset, then open the keyframe lane and shape every change with a real Bezier graph.</p>
+                <ul class="check-list">
+                  <li>77 animations: 16 In, 12 Out, 12 Loop, 10 Combo and 27 Text</li>
+                  <li>Kinetic typography: word builds, typewriter, scramble, karaoke and more</li>
+                  <li>Keyframes for properties, effects and color controls</li>
+                  <li>Graph editor with 12 built-in curves and draggable handles</li>
+                  <li>Save custom graph curves, presets and selected keyframes</li>
+                </ul>
+                <a class="text-link" href="features.html#motion">See animation tools</a>
+              </div>
+              <div class="explorer-visual">
+                <img src="assets/screenshots/animations.jpg" width="1440" height="900" loading="lazy" alt="Pulse Studio animations tab with preview cards for Fade In, Zoom In, Slide In and other animations.">
+              </div>
+            </article>
+
+            <article class="explorer-panel" role="tabpanel" id="panel-color" aria-labelledby="tab-color" hidden>
+              <div class="explorer-copy">
+                <span class="category-kicker">Color &amp; audio</span>
+                <h3>Balance the light. Shape the sound.</h3>
+                <p>A full grading tab with four clear groups, adjustment layers for scene-wide looks, and audio tools tied to the timeline.</p>
+                <ul class="check-list">
+                  <li>18 grading controls: light, color, detail and focus groups</li>
+                  <li>Adjustment layers apply color and effects to every track below them</li>
+                  <li>Clip volume, keyframed fades, waveforms and automatic beat marks</li>
+                  <li>Stereo centre/side tools to isolate or remove a centred voice</li>
+                  <li>Five built-in themes, plus custom themes with import and export</li>
+                </ul>
+                <a class="text-link" href="features.html#color">See color and audio tools</a>
+              </div>
+              <div class="explorer-visual">
+                <img src="assets/screenshots/color.jpg" width="1440" height="900" loading="lazy" alt="Pulse Studio color tab with exposure, contrast, highlights, shadows and color sliders.">
+              </div>
+            </article>
+
+            <article class="explorer-panel" role="tabpanel" id="panel-ai" aria-labelledby="tab-ai" hidden>
+              <div class="explorer-copy">
+                <span class="category-kicker">Local AI tools</span>
+                <h3>Smart helpers. No cloud required.</h3>
+                <p>Pulse Studio ships its own models and runtime. Background removal, face tracking and auto framing run on your PC — no uploads and no API keys.</p>
+                <ul class="check-list">
+                  <li>AI Background Remover with the local U²-Netp model</li>
+                  <li>AI Face Tracker Studio with YuNet detection and manual fallback</li>
+                  <li>AI Auto Center turns the main subject into position keyframes</li>
+                  <li>AI Scene Cutter finds cuts and adds scene markers</li>
+                  <li>Voice tools use stereo centre/side separation, not a neural model</li>
+                </ul>
+                <a class="text-link" href="features.html#ai">See local AI tools</a>
+              </div>
+              <div class="explorer-visual">
+                <div class="ai-board" role="img" aria-label="Local AI tool list: Background Remover, Face Tracker, Auto Center, Scene Cutter and Voice Tools, all running on your PC.">
+                  <div class="ai-board-head"><span>On-device toolkit</span><b>No uploads</b></div>
+                  <div class="ai-row"><div><strong>AI Background Remover</strong><small>U²-Netp matte · preview feature</small></div><span class="ai-tag">ONNX</span></div>
+                  <div class="ai-row"><div><strong>AI Face Tracker</strong><small>YuNet detect · tracks X, Y, rotation, scale</small></div><span class="ai-tag">WASM</span></div>
+                  <div class="ai-row"><div><strong>AI Auto Center</strong><small>Finds the subject · writes position keys</small></div><span class="ai-tag">LOCAL</span></div>
+                  <div class="ai-row"><div><strong>AI Scene Cutter</strong><small>Frame comparison · splits and marks shots</small></div><span class="ai-tag">RUST</span></div>
+                  <div class="ai-row"><div><strong>Voice Tools</strong><small>Centre / side separation · not neural</small></div><span class="ai-tag">STEREO</span></div>
+                  <div class="ai-board-foot"><i></i><span>Everything runs on this computer.</span></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="explorer-panel" role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>
+              <div class="explorer-copy">
+                <span class="category-kicker">Export &amp; workflow</span>
+                <h3>Up to 4K, straight from your PC.</h3>
+                <p>Pick a resolution, frame rate, codec and quality, then let the local FFmpeg pipeline render your MP4. No queue, no credits, no upload.</p>
+                <ul class="check-list">
+                  <li>360p, 480p, 720p, 1080p, 1440p and 2160p output</li>
+                  <li>H.264 or H.265 video at 24, 25, 30, 48, 50 or 60 fps</li>
+                  <li>10 quality levels from Tiny CRF 32 to Maximum CRF 10, plus custom CRF</li>
+                  <li>AAC audio at 128, 192, 256 or 320 kbps</li>
+                  <li>36 rebindable shortcuts, custom macros and full project autosave</li>
+                </ul>
+                <a class="text-link" href="features.html#export">See export options</a>
+              </div>
+              <div class="explorer-visual">
+                <img src="assets/screenshots/export.jpg" width="1440" height="900" loading="lazy" alt="Pulse Studio export dialog showing resolution, frame rate, quality, codec and audio bitrate options.">
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download CTA -->
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div class="container cta-grid">
+        <div class="cta-copy reveal">
+          <p class="eyebrow light"><span class="dot"></span>Ready when you are</p>
+          <h2 id="cta-title">Start editing in <span class="grad-text">minutes.</span></h2>
+          <p>Download Pulse Studio for Windows. Install it for your user or run the portable EXE — both include FFmpeg and FFprobe.</p>
+          <div class="button-row">
+            <a class="btn btn-primary btn-lg" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.0/Pulse-Studio-Setup.exe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              Download installer <span class="btn-size">223 MB</span>
+            </a>
+            <a class="btn btn-light-outline btn-lg" href="download.html">Compare builds</a>
+          </div>
+          <p class="fine-print">Windows 10/11 · 64-bit · No account · No watermark · MIT license</p>
+        </div>
+        <div class="cta-panel reveal" style="--delay:120ms" aria-hidden="true">
+          <div class="cta-panel-top">
+            <span class="cta-mark"><img src="assets/logo.svg" width="40" height="40" alt=""></span>
+            <span class="cta-version">v0.1.0 · Windows</span>
+          </div>
+          <div class="cta-panel-mid">
+            <h3>Pulse<br>Studio</h3>
+            <p>Local editing. Full control.</p>
+          </div>
+          <svg class="cta-wave" viewBox="0 0 320 46" fill="none" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 25h42l8-9 9 15 11-25 8 33 12-21 9 12 13-5 11 2 7-9 10 14 9-18 12 24 9-13 11 7 12-2 8-8 9 12 11-15 10 16 12-6 12 2 10-7 10 5" stroke="#1d0f08" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Pulse Studio home">
+            <img src="assets/logo.svg" width="34" height="34" alt="">
+            <span>Pulse <em>Studio</em></span>
+          </a>
+          <p>A fast, local video editor for Windows. Real-time preview, deep controls and no cloud lock-in.</p>
+          <div class="footer-tags"><span>v0.1.0</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
+        </div>
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="download.html">Download</a></li>
+            <li><a href="index.html#explore">Browse categories</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Project</h3>
+          <ul>
+            <li><a href="source.html">Source code</a></li>
+            <li><a href="https://github.com/chaos157/pulse-studio/releases" target="_blank" rel="noopener">Releases</a></li>
+            <li><a href="https://github.com/chaos157/pulse-studio/issues" target="_blank" rel="noopener">Report an issue</a></li>
+            <li><a href="info.html">Additional information</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Small print</h3>
+          <ul>
+            <li><a href="https://github.com/chaos157/pulse-studio/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a></li>
+            <li><a href="info.html#limits">Limitations</a></li>
+            <li><a href="info.html#credits">Credits</a></li>
+            <li><a href="download.html#verify">Verify a download</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Pulse Studio · Built by chaos157</span>
+        <span>Rust · FFmpeg · WebView2 · Canvas 2D</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
