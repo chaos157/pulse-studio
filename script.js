@@ -7,6 +7,58 @@
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  /* ---------- Theme: light / dark ---------- */
+
+  const root = document.documentElement;
+  const themeToggle = $('#themeToggle');
+  const themeMeta = $('meta[name="theme-color"]');
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  const THEME_KEY = 'pulse-theme';
+
+  function getStoredTheme() {
+    try {
+      const value = localStorage.getItem(THEME_KEY);
+      return value === 'dark' || value === 'light' ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function applyTheme(theme, persist) {
+    const dark = theme === 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    if (themeMeta) themeMeta.setAttribute('content', dark ? '#13100e' : '#f7f3ed');
+    if (themeToggle) {
+      const label = 'Switch to ' + (dark ? 'light' : 'dark') + ' mode';
+      themeToggle.setAttribute('aria-label', label);
+      themeToggle.setAttribute('title', label);
+    }
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (err) {}
+    }
+  }
+
+  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light', false);
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+
+  function handleSystemTheme(event) {
+    if (getStoredTheme()) return;
+    applyTheme(event.matches ? 'dark' : 'light', false);
+  }
+  if (darkQuery.addEventListener) darkQuery.addEventListener('change', handleSystemTheme);
+  else if (darkQuery.addListener) darkQuery.addListener(handleSystemTheme);
+
+  window.addEventListener('storage', (event) => {
+    if (event.key !== THEME_KEY) return;
+    const theme = event.newValue === 'dark' || event.newValue === 'light' ? event.newValue : (darkQuery.matches ? 'dark' : 'light');
+    applyTheme(theme, false);
+  });
+
   /* ---------- Header: scrolled state + mobile menu ---------- */
 
   const header = $('#siteHeader');
