@@ -61,7 +61,7 @@
         <p class="page-lead">Privacy, file formats, AI notes, known limits and credits — written in plain language so you know exactly what Pulse Studio does with your media.</p>
         <div class="page-meta">
           <span class="pill"><span class="dot"></span>Offline by default</span>
-          <span class="pill"><span class="dot"></span>No telemetry</span>
+          <span class="pill"><span class="dot"></span>No telemetry in the app</span>
           <span class="pill"><span class="dot"></span>No account</span>
           <span class="pill"><strong>MIT</strong> license</span>
         </div>
@@ -89,7 +89,7 @@
           <article class="principle-card reveal" style="--delay:180ms">
             <span class="principle-icon">04</span>
             <h3>Honest about limits</h3>
-            <p>Version 0.1.0 is an early release. The preview-first effects and export approximations are listed openly below instead of hidden in fine print.</p>
+            <p>Version 0.1.1 is an early release. The preview-first effects and export approximations are listed openly below instead of hidden in fine print.</p>
           </article>
         </div>
       </div>
@@ -128,6 +128,13 @@
               </div>
             </details>
             <details>
+              <summary>What does the website count or collect?</summary>
+              <div class="faq-body">
+                <p>The website has no cookies, ads or analytics. Pages with a download counter read the public total from <a href="https://abacus.jasoncameron.dev" target="_blank" rel="noopener">Abacus</a>, a free counting service. When you press a direct download button, the page sends one request to Abacus to add 1 to that total. Abacus receives normal web request data such as your IP address.</p>
+                <p>The download page also reads the public GitHub API for the release download totals. These website counts are separate from the app: Pulse Studio has no telemetry and does not upload your media or usage data.</p>
+              </div>
+            </details>
+            <details>
               <summary>Where are my projects saved?</summary>
               <div class="faq-body">
                 <p>In <code>%USERPROFILE%\Videos\Pulse Studio</code> by default. Inside it you will find <code>projects/</code>, <code>media/</code>, <code>presets/</code>, <code>graphs/</code> and <code>exports/</code>. Set the <code>PULSE_DATA_DIR</code> environment variable to choose a different folder; the older <code>CUTFLOW_DATA_DIR</code> name is still read.</p>
@@ -144,14 +151,14 @@
             <details>
               <summary>Will background removal appear in my exported MP4?</summary>
               <div class="faq-body">
-                <p>Not in version 0.1.0. AI Background Remover is a preview feature and its matte is not applied during MP4 export. For an exported result, use the Chroma Key effect with a plain backdrop. The AI Face Tracker is different: it writes real position, rotation and scale keyframes that are used by preview and export.</p>
+                <p>Not in version 0.1.1. AI Background Remover is a preview feature and its matte is not applied during MP4 export. For an exported result, use the Chroma Key effect with a plain backdrop. The AI Face Tracker is different: it writes real position, rotation and scale keyframes that are used by preview and export.</p>
               </div>
             </details>
             <details>
               <summary>Is the export identical to the preview?</summary>
               <div class="faq-body">
                 <p>Not always, pixel for pixel. Pulse Studio uses two engines: a real-time Canvas 2D compositor for preview and an FFmpeg encode for the final file. Native filters and transforms use FFmpeg filter graphs. Clips that need browser rendering — text, compound clips, Motion Tile and many complex effects — are pre-rendered frame by frame in the browser engine before encoding.</p>
-                <p>Because the engines are separate, some complex effects can differ slightly from the live preview and can take longer to export. Exports are also limited to timelines under 60 minutes in version 0.1.0.</p>
+                <p>Because the engines are separate, some complex effects can differ slightly from the live preview and can take longer to export. Exports are also limited to timelines under 60 minutes in version 0.1.1.</p>
               </div>
             </details>
             <details>
@@ -169,7 +176,7 @@
             <details>
               <summary>Does it run on macOS, Linux or mobile?</summary>
               <div class="faq-body">
-                <p>No packaged builds exist for those platforms. Version 0.1.0 is a 64-bit Windows release. The source code is available, but the installer, shortcuts and bundled media tools are Windows-specific.</p>
+                <p>No packaged builds exist for those platforms. Version 0.1.1 is a 64-bit Windows release. The source code is available, but the installer, shortcuts and bundled media tools are Windows-specific.</p>
               </div>
             </details>
           </div>
@@ -181,7 +188,7 @@
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow"><span class="dot"></span>Known limitations</p>
-          <h2 class="section-title">What version 0.1.0 does not do yet.</h2>
+          <h2 class="section-title">What version 0.1.1 does not do yet.</h2>
           <p class="section-lead">This is an early public release. These are the real limits to know before you start a project you care about.</p>
         </div>
         <div class="limits-grid">
@@ -224,7 +231,7 @@
             <span class="limit-num">06</span>
             <div>
               <h3>Unsigned executable</h3>
-              <p>Version 0.1.0 has no commercial code-signing certificate, so SmartScreen may warn on first launch. Check the SHA-256 on the <a href="download.html#verify" style="color:var(--ember-ink);font-weight:600">download page</a> before running it.</p>
+              <p>Version 0.1.1 has no commercial code-signing certificate, so SmartScreen may warn on first launch. Check the SHA-256 on the <a href="download.html#verify" style="color:var(--ember-ink);font-weight:600">download page</a> before running it.</p>
             </div>
           </article>
           <article class="limit-card reveal" style="--delay:100ms">
@@ -312,7 +319,7 @@
             <span>Pulse <em>Studio</em></span>
           </a>
           <p>A fast, local video editor for Windows. Real-time preview, deep controls and no cloud lock-in.</p>
-          <div class="footer-tags"><span>v0.1.0</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
+          <div class="footer-tags"><span>v0.1.1</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
         </div>
         <div class="footer-col">
           <h3>Product</h3>

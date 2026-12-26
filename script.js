@@ -394,6 +394,208 @@
     });
   });
 
+  /* ---------- Download counter ---------- */
+
+  const COUNTER_API = 'https://abacus.jasoncameron.dev';
+  const COUNTER_NAMESPACE = 'chaos157.github.io';
+  const COUNTER_KEY = 'pulse-studio-downloads';
+  const COUNTER_READ_URL = COUNTER_API + '/get/' + COUNTER_NAMESPACE + '/' + COUNTER_KEY;
+  const COUNTER_HIT_URL = COUNTER_API + '/hit/' + COUNTER_NAMESPACE + '/' + COUNTER_KEY;
+  const DOWNLOAD_COUNT_CACHE = 'pulse-download-count';
+
+  function currentReleaseTag() {
+    const link = $('a[data-download]');
+    const href = link ? link.getAttribute('href') || '' : '';
+    const match = href.match(/\/releases\/download\/([^/]+)\//);
+    return match ? match[1] : 'v0.1.1';
+  }
+  const RELEASE_TAG = currentReleaseTag();
+  const RELEASE_STATS_URL = 'https://api.github.com/repos/chaos157/pulse-studio/releases/tags/' + RELEASE_TAG;
+  const RELEASE_STATS_CACHE = 'pulse-release-stats-' + RELEASE_TAG;
+  const RELEASE_STATS_MAX_AGE = 10 * 60 * 1000;
+
+  const downloadTallies = $$('[data-download-tally]');
+  const releaseTallies = $$('[data-release-tally]');
+  const downloadLinks = $$('a[data-download]');
+  let downloadCount = null;
+  let downloadCountTicket = 0;
+
+  function formatCount(value) {
+    return Math.max(0, Math.floor(value)).toLocaleString('en-US');
+  }
+
+  function parseCounter(payload) {
+    if (!payload || typeof payload !== 'object') return null;
+    const value = typeof payload.value === 'string' ? Number(payload.value) : payload.value;
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null;
+  }
+
+  function fetchCounter(url, options) {
+    if (typeof AbortController !== 'function') return fetch(url, options);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    return fetch(url, Object.assign({}, options, { signal: controller.signal })).finally(() => clearTimeout(timer));
+  }
+
+  function readCachedNumber(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return null;
+      const value = Number(raw);
+      return Number.isInteger(value) && value >= 0 ? value : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeCachedNumber(key, value) {
+    try { localStorage.setItem(key, String(value)); } catch (err) {}
+  }
+
+  function paintDownloadCount(value, cached) {
+    downloadCount = value;
+    const text = formatCount(value);
+    $$('[data-download-count]').forEach((el) => { el.textContent = text; });
+    const note = 'Last saved count. The live counter could not be reached.';
+    downloadTallies.forEach((el) => {
+      el.dataset.state = 'ready';
+      if (cached) {
+        el.dataset.stale = 'true';
+        el.title = note;
+      } else {
+        el.removeAttribute('data-stale');
+        el.removeAttribute('title');
+      }
+    });
+    if (!cached) writeCachedNumber(DOWNLOAD_COUNT_CACHE, value);
+  }
+
+  function failDownloadCount() {
+    downloadTallies.forEach((el) => {
+      el.dataset.state = 'error';
+      el.removeAttribute('data-stale');
+      el.removeAttribute('title');
+    });
+  }
+
+  async function loadDownloadCount() {
+    if (!downloadTallies.length) return;
+    const cached = readCachedNumber(DOWNLOAD_COUNT_CACHE);
+    if (cached !== null) paintDownloadCount(cached, true);
+    const ticket = ++downloadCountTicket;
+    try {
+      const response = await fetchCounter(COUNTER_READ_URL, { cache: 'no-store' });
+      if (ticket !== downloadCountTicket) return;
+      if (response.status === 404) {
+        paintDownloadCount(0, false);
+        return;
+      }
+      if (!response.ok) throw new Error('Counter read failed: ' + response.status);
+      const value = parseCounter(await response.json());
+      if (value === null) throw new Error('Unexpected counter response');
+      if (ticket !== downloadCountTicket) return;
+      paintDownloadCount(value, false);
+    } catch (err) {
+      if (ticket !== downloadCountTicket) return;
+      if (downloadCount === null) failDownloadCount();
+      else paintDownloadCount(downloadCount, true);
+    }
+  }
+
+  function registerDownloadPress() {
+    downloadCountTicket += 1; // A page-load read must not overwrite this press.
+    const previous = downloadCount;
+    if (previous !== null) paintDownloadCount(previous + 1, true);
+    fetchCounter(COUNTER_HIT_URL, { cache: 'no-store', keepalive: true })
+      .then((response) => {
+        if (!response.ok) throw new Error('Counter update failed: ' + response.status);
+        return response.json();
+      })
+      .then((payload) => {
+        const value = parseCounter(payload);
+        if (value === null) throw new Error('Unexpected counter response');
+        const next = downloadCount === null ? value : Math.max(downloadCount, value);
+        paintDownloadCount(next, false);
+      })
+      .catch(() => {
+        if (previous === null) {
+          if (downloadCount === null) failDownloadCount();
+          return;
+        }
+        if (downloadCount !== null) paintDownloadCount(Math.max(0, downloadCount - 1), true);
+      });
+  }
+
+  if (downloadLinks.length) {
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!target || typeof target.closest !== 'function') return;
+      if (target.closest('a[data-download]')) registerDownloadPress();
+    });
+  }
+  loadDownloadCount();
+
+  function paintReleaseTotal(total, stale) {
+    const text = formatCount(total);
+    $$('[data-release-downloads]').forEach((el) => { el.textContent = text; });
+    releaseTallies.forEach((el) => {
+      el.dataset.state = 'ready';
+      if (stale) {
+        el.dataset.stale = 'true';
+        el.title = 'Last saved total. GitHub did not answer right now.';
+      } else {
+        el.removeAttribute('data-stale');
+        el.removeAttribute('title');
+      }
+    });
+  }
+
+  function failReleaseTotal() {
+    releaseTallies.forEach((el) => {
+      el.dataset.state = 'error';
+      el.removeAttribute('data-stale');
+      el.removeAttribute('title');
+    });
+  }
+
+  function readReleaseCache() {
+    try {
+      const raw = localStorage.getItem(RELEASE_STATS_CACHE);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || typeof data.total !== 'number' || !Number.isFinite(data.total) || typeof data.at !== 'number') return null;
+      return { total: Math.max(0, Math.floor(data.total)), at: data.at };
+    } catch (err) {
+      return null;
+    }
+  }
+
+  async function loadReleaseStats() {
+    if (!releaseTallies.length) return;
+    const cached = readReleaseCache();
+    if (cached) paintReleaseTotal(cached.total, false);
+    if (cached && Date.now() - cached.at < RELEASE_STATS_MAX_AGE) return;
+    try {
+      const response = await fetchCounter(RELEASE_STATS_URL, {
+        cache: 'no-store',
+        headers: { Accept: 'application/vnd.github+json' }
+      });
+      if (!response.ok) throw new Error('Release read failed: ' + response.status);
+      const data = await response.json();
+      if (!data || !Array.isArray(data.assets)) throw new Error('Unexpected release response');
+      const total = data.assets.reduce((sum, asset) => {
+        const value = asset && typeof asset.download_count === 'number' ? asset.download_count : 0;
+        return sum + Math.max(0, Math.floor(value));
+      }, 0);
+      paintReleaseTotal(total, false);
+      try { localStorage.setItem(RELEASE_STATS_CACHE, JSON.stringify({ at: Date.now(), total: total })); } catch (err) {}
+    } catch (err) {
+      if (cached) paintReleaseTotal(cached.total, true);
+      else failReleaseTotal();
+    }
+  }
+  loadReleaseStats();
+
   /* ---------- Current year in footer ---------- */
 
   $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
