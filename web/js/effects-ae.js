@@ -1,4 +1,4 @@
-import { P, n, clamp, lerp, hash, copyOf, remap, grayscaleArray, edgeMap, glowOverlay, lutAt, boxBlurGray, sampleBilinear, getTmp } from './fx-core.js';
+import { P, n, clamp, lerp, hash, hash2, copyOf, remap, grayscaleArray, edgeMap, glowOverlay, lutAt, boxBlurGray, sampleBilinear, getTmp } from './fx-core.js';
 
 const TAU = Math.PI * 2;
 
@@ -1632,4 +1632,365 @@ export const AE_EFFECTS = [
     ],
     overlay: (ctx, w, h, p, t) => lightningOverlay(ctx, w, h, p, t),
   },
+
+  /* ---------------- Extended AE pack (Beta 0.1.1) ---------------- */
+  {
+    id: 'ae3-cc-toner', name: 'CC Toner · AE', cat: 'ae', previewOnly: true,
+    desc: 'Maps the picture onto three tones: dark, mid and light colours. The classic After Effects duotone / tritone look.',
+    params: [
+      { key: 'darkColor', label: 'Dark Tone', type: 'color', def: '#0a1030' },
+      { key: 'midColor', label: 'Mid Tone', type: 'color', def: '#e25b2a' },
+      { key: 'lightColor', label: 'Light Tone', type: 'color', def: '#fff2c8' },
+      P('amount', 'Amount', 0, 100, 100, 1, '%'), P('contrast', 'Contrast', 0, 100, 50, 1, '%'),
+    ],
+    post: (data, p, t, w, h) => {
+      const amt = clamp(n(p, 'amount', 100) / 100, 0, 1);
+      if (amt <= 0.005) return;
+      const con = 0.7 + (clamp(n(p, 'contrast', 50), 0, 100) / 100) * 1.0;
+      const d = hexRgb(p && p.darkColor, [10, 16, 48]);
+      const m = hexRgb(p && p.midColor, [226, 91, 42]);
+      const l = hexRgb(p && p.lightColor, [255, 242, 200]);
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 4) continue;
+        const lum = clamp(((0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255 - 0.5) * con + 0.5, 0, 1);
+        let a, b, k;
+        if (lum < 0.5) { a = d; b = m; k = lum * 2; } else { a = m; b = l; k = (lum - 0.5) * 2; }
+        const rr = a[0] + (b[0] - a[0]) * k, gg = a[1] + (b[1] - a[1]) * k, bb = a[2] + (b[2] - a[2]) * k;
+        data[i] = data[i] * (1 - amt) + rr * amt;
+        data[i + 1] = data[i + 1] * (1 - amt) + gg * amt;
+        data[i + 2] = data[i + 2] * (1 - amt) + bb * amt;
+      }
+    },
+  },
+  {
+    id: 'ae3-cc-page-turn', name: 'CC Page Turn · AE', cat: 'ae', previewOnly: true,
+    desc: 'Curls the layer away from any corner like a turning magazine page: a folded flap, cast shadow and a blank paper back.',
+    params: [
+      P('progress', 'Progress', 0, 100, 45, 1, '%'), P('corner', 'Corner 0 TL · 1 TR · 2 BL · 3 BR', 0, 3, 3, 1, ''),
+      P('shadow', 'Cast Shadow', 0, 100, 55, 1, '%'), P('shine', 'Curl Shine', 0, 100, 45, 1, '%'),
+      { key: 'backColor', label: 'Paper Back', type: 'color', def: '#f4f0e6' },
+    ],
+    post: (data, p, t, w, h) => pageTurnPost(data, p, w, h),
+  },
+  {
+    id: 'ae3-cc-ball-action', name: 'CC Ball Action · AE', cat: 'ae', previewOnly: true,
+    desc: 'Rebuilds the picture out of shaded spheres sampled from the image, with grid count, ball size, scatter and lighting controls.',
+    params: [
+      P('grid', 'Grid Columns', 4, 60, 22, 1, ''), P('size', 'Ball Size', 20, 150, 100, 1, '%'),
+      P('scatter', 'Scatter', 0, 100, 20, 1, '%'), P('shading', 'Shading', 0, 100, 65, 1, '%'),
+    ],
+    overlay: (ctx, w, h, p, t) => ballActionOverlay(ctx, w, h, p, t),
+  },
+  {
+    id: 'ae3-cc-bubbles', name: 'CC Bubbles · AE', cat: 'ae', previewOnly: true,
+    desc: 'Rising transparent bubbles that magnify the picture inside them, with density, size, speed, refraction and opacity controls.',
+    params: [
+      P('density', 'Density', 0, 100, 45, 1, '%'), P('size', 'Bubble Size', 5, 100, 45, 1, '%'),
+      P('speed', 'Rise Speed', 0, 100, 35, 1, '%'), P('refraction', 'Refraction', 0, 100, 55, 1, '%'),
+      P('opacity', 'Opacity', 0, 100, 60, 1, '%'),
+    ],
+    overlay: (ctx, w, h, p, t) => bubblesOverlay(ctx, w, h, p, t),
+  },
+  {
+    id: 'ae3-cc-force-motion-blur', name: 'CC Force Motion Blur · AE', cat: 'ae', previewOnly: true,
+    desc: 'Strong directional motion blur along any angle with shutter length and sample quality, like the AE Force Motion Blur effect.',
+    params: [
+      P('angle', 'Direction', 0, 360, 0, 1, '°'), P('shutter', 'Shutter Length', 0, 100, 50, 1, '%'),
+      P('samples', 'Samples', 2, 24, 10, 1, ''),
+    ],
+    post: (data, p, t, w, h) => forceMotionBlurPost(data, p, w, h),
+  },
+  {
+    id: 'ae3-cc-image-wipe', name: 'CC Image Wipe · AE', cat: 'ae', previewOnly: true,
+    desc: 'Wipes the layer in or out along any angle with soft feathered edges. The wiped-away part turns transparent so lower tracks show through.',
+    params: [
+      P('progress', 'Progress', 0, 100, 50, 1, '%'), P('angle', 'Angle', 0, 360, 0, 1, '°'),
+      P('feather', 'Feather', 0, 100, 15, 1, '%'),
+    ],
+    post: (data, p, t, w, h) => imageWipePost(data, p, w, h),
+  },
+  {
+    id: 'ae3-four-color-gradient', name: '4-Color Gradient · AE', cat: 'ae', previewOnly: true,
+    desc: 'Blends four corner colours over the layer with soft radial falloff, global opacity and optional slow drift animation.',
+    params: [
+      { key: 'cTL', label: 'Top Left', type: 'color', def: '#ff3b4e' },
+      { key: 'cTR', label: 'Top Right', type: 'color', def: '#ffb347' },
+      { key: 'cBL', label: 'Bottom Left', type: 'color', def: '#2e8bff' },
+      { key: 'cBR', label: 'Bottom Right', type: 'color', def: '#39e6a8' },
+      P('opacity', 'Opacity', 0, 100, 55, 1, '%'), P('drift', 'Drift', 0, 100, 0, 1, '%'),
+    ],
+    overlay: (ctx, w, h, p, t) => fourColorGradientOverlay(ctx, w, h, p, t),
+  },
+  {
+    id: 'ae3-ellipse', name: 'Ellipse · AE', cat: 'ae', previewOnly: true,
+    desc: 'Draws a soft-edged ellipse ring, filled disc or outline frame over the layer with position, size, thickness, colour and softness.',
+    params: [
+      P('x', 'Center X', 0, 100, 50, 1, '%'), P('y', 'Center Y', 0, 100, 50, 1, '%'),
+      P('width', 'Width', 2, 200, 55, 1, '%'), P('height', 'Height', 2, 200, 35, 1, '%'),
+      P('thickness', 'Outline Width', 0, 100, 9, 1, '%'), P('fill', 'Fill Opacity', 0, 100, 0, 1, '%'),
+      P('softness', 'Softness', 0, 100, 8, 1, '%'), P('rotation', 'Rotation', -180, 180, 0, 1, '°'),
+      { key: 'color', label: 'Colour', type: 'color', def: '#ffffff' }, P('opacity', 'Opacity', 0, 100, 90, 1, '%'),
+    ],
+    overlay: (ctx, w, h, p, t) => ellipseOverlay(ctx, w, h, p, t),
+  },
 ];
+
+/* ---------------- Extended AE helpers ---------------- */
+
+function hexRgb(hex, fb) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if (!m) return fb;
+  const v = parseInt(m[1], 16);
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+
+function pageTurnPost(data, p, w, h) {
+  const prog = clamp(n(p, 'progress', 45) / 100, 0, 1);
+  if (prog <= 0.002) return;
+  const corner = Math.round(clamp(n(p, 'corner', 3), 0, 3));
+  const shadow = clamp(n(p, 'shadow', 55) / 100, 0, 1);
+  const shine = clamp(n(p, 'shine', 45) / 100, 0, 1);
+  const bg = hexRgb(p && p.backColor, [244, 240, 230]);
+  const dirs = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
+  let [nx, ny] = dirs[corner];
+  const nl = Math.hypot(nx, ny);
+  nx /= nl; ny /= nl;
+  const ox = nx > 0 ? 0 : w, oy = ny > 0 ? 0 : h;
+  const diag = Math.hypot(w, h);
+  const d = (1 - prog) * diag; // fold distance from the opposite corner
+  const flapStart = 2 * d - diag; // outer edge of the folded flap
+  const shadowW = Math.max(1, shadow * 0.14 * diag);
+  const src = copyOf(data);
+  const tmp = [0, 0, 0, 0];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const pv = (x + 0.5 - ox) * nx + (y + 0.5 - oy) * ny;
+      const s = pv - d;
+      if (s >= 0) {
+        // Corner area the page has left: blank paper back with a soft roll shade.
+        const shade = 1 - 0.22 * shine * clamp(s / Math.max(1, diag * 0.35), 0, 1);
+        data[i] = bg[0] * shade; data[i + 1] = bg[1] * shade; data[i + 2] = bg[2] * shade; data[i + 3] = src[i + 3];
+      } else if (pv > flapStart) {
+        // Folded flap: the lifted part mirrored across the fold line.
+        sampleBilinear(src, w, h, x - 2 * s * nx, y - 2 * s * ny, tmp, 0, true);
+        const edge = clamp((pv - flapStart) / Math.max(1e-6, d - flapStart), 0, 1);
+        const shade = 0.58 + 0.42 * edge + 0.18 * shine * Math.sin(edge * Math.PI);
+        data[i] = clamp(tmp[0] * shade + bg[0] * 0.18, 0, 255);
+        data[i + 1] = clamp(tmp[1] * shade + bg[1] * 0.18, 0, 255);
+        data[i + 2] = clamp(tmp[2] * shade + bg[2] * 0.18, 0, 255);
+        data[i + 3] = tmp[3];
+      } else {
+        // Flat page: soft cast shadow just outside the flap edge.
+        const gap = flapStart - pv;
+        if (gap < shadowW) {
+          const k = 1 - shadow * 0.5 * (1 - gap / shadowW);
+          data[i] = src[i] * k; data[i + 1] = src[i + 1] * k; data[i + 2] = src[i + 2] * k;
+        }
+      }
+    }
+  }
+}
+
+function ballActionOverlay(ctx, w, h, p, t) {
+  const grid = Math.max(4, Math.round(clamp(n(p, 'grid', 22), 4, 60)));
+  const size = clamp(n(p, 'size', 100), 20, 150) / 100;
+  const scatter = clamp(n(p, 'scatter', 20), 0, 100) / 100;
+  const shade = clamp(n(p, 'shading', 65), 0, 100) / 100;
+  const cols = grid;
+  const rows = Math.max(3, Math.round((grid * h) / w));
+  const cw = w / cols, ch = h / rows;
+  const r = Math.min(cw, ch) * 0.5 * size;
+  const snap = getTmp(w, h, 1);
+  const sc = snap.getContext('2d', { willReadFrequently: true });
+  sc.drawImage(ctx.canvas, 0, 0, w, h);
+  let src;
+  try { src = sc.getImageData(0, 0, w, h).data; } catch (_) { return; }
+  ctx.save();
+  ctx.fillStyle = '#05070b';
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.filter = 'none';
+  for (let ry = 0; ry < rows; ry++) {
+    for (let cx = 0; cx < cols; cx++) {
+      const sx = Math.min(w - 1, Math.floor(((cx + 0.5) / cols) * w));
+      const sy = Math.min(h - 1, Math.floor(((ry + 0.5) / rows) * h));
+      const i = (sy * w + sx) * 4;
+      const R = src[i], G = src[i + 1], B = src[i + 2];
+      const jx = (hash(cx * 7.1 + ry * 3.3 + 1.7) - 0.5) * scatter * cw * 0.7;
+      const jy = (hash(ry * 5.7 + cx * 1.9 + 4.2) - 0.5) * scatter * ch * 0.7;
+      const px = (cx + 0.5) * cw + jx;
+      const py = (ry + 0.5) * ch + jy;
+      const rr = Math.max(1, r * (0.75 + 0.5 * hash(cx * 2.3 + ry * 9.1 + 7.7)));
+      const g = ctx.createRadialGradient(px - rr * 0.35, py - rr * 0.35, rr * 0.08, px, py, rr);
+      const hi = (c) => Math.min(255, Math.round(c + (255 - c) * 0.55 * shade));
+      const lo = (c) => Math.round(c * (1 - 0.82 * shade));
+      g.addColorStop(0, `rgb(${hi(R)},${hi(G)},${hi(B)})`);
+      g.addColorStop(0.55, `rgb(${R},${G},${B})`);
+      g.addColorStop(1, `rgb(${lo(R)},${lo(G)},${lo(B)})`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px, py, rr, 0, TAU);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function bubblesOverlay(ctx, w, h, p, t) {
+  const density = clamp(n(p, 'density', 45), 0, 100) / 100;
+  const size = clamp(n(p, 'size', 45), 5, 100) / 100;
+  const speed = clamp(n(p, 'speed', 35), 0, 100) / 100;
+  const refr = clamp(n(p, 'refraction', 55), 0, 100) / 100;
+  const op = clamp(n(p, 'opacity', 60), 0, 100) / 100;
+  const count = Math.max(1, Math.round(4 + density * 26));
+  const snap = getTmp(w, h, 1);
+  snap.getContext('2d').drawImage(ctx.canvas, 0, 0, w, h);
+  const minSide = Math.min(w, h);
+  ctx.save();
+  ctx.filter = 'none';
+  for (let i = 0; i < count; i++) {
+    const base = hash(i * 13.7 + 2.1);
+    const r = (0.025 + base * 0.09 * (0.4 + size * 1.4)) * minSide;
+    const period = 1 + hash(i * 5.3 + 9.1) * 0.8;
+    const phase = (hash(i * 3.1 + 4.4) + t * speed * 0.06 * period) % 1;
+    const x = (hash(i * 7.9 + 1.3) * 1.2 - 0.1) * w + Math.sin(t * 0.9 + i * 1.7) * r * 0.6;
+    const y = h + r - phase * (h + r * 2);
+    // Refracted picture inside the bubble.
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.clip();
+    const k = 1 + refr * 0.55;
+    ctx.translate(x, y);
+    ctx.scale(k, k);
+    ctx.drawImage(snap, -x, -y, w, h);
+    ctx.restore();
+    // Sphere shading, rim and highlight.
+    ctx.save();
+    ctx.globalAlpha = op;
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,0.12)');
+    g.addColorStop(0.72, 'rgba(190,230,255,0.05)');
+    g.addColorStop(0.92, 'rgba(255,255,255,0.4)');
+    g.addColorStop(1, 'rgba(255,255,255,0.06)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = Math.max(1, r * 0.06);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x - r * 0.32, y - r * 0.32, r * 0.2, 0, TAU);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function forceMotionBlurPost(data, p, w, h) {
+  const len = (clamp(n(p, 'shutter', 50), 0, 100) / 100) * Math.max(w, h) * 0.12;
+  if (len < 0.2) return;
+  const samples = Math.max(2, Math.round(clamp(n(p, 'samples', 10), 2, 24)));
+  const angle = (n(p, 'angle', 0) * Math.PI) / 180;
+  const dx = Math.cos(angle), dy = Math.sin(angle);
+  const src = copyOf(data);
+  const acc = [0, 0, 0, 0], tmp = [0, 0, 0, 0];
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (src[i + 3] < 4) continue;
+      acc[0] = 0; acc[1] = 0; acc[2] = 0; acc[3] = 0;
+      for (let k = 0; k < samples; k++) {
+        const off = (k / (samples - 1) - 0.5) * len;
+        sampleBilinear(src, w, h, x + dx * off, y + dy * off, tmp, 0, true);
+        acc[0] += tmp[0]; acc[1] += tmp[1]; acc[2] += tmp[2]; acc[3] += tmp[3];
+      }
+      data[i] = acc[0] / samples;
+      data[i + 1] = acc[1] / samples;
+      data[i + 2] = acc[2] / samples;
+      data[i + 3] = acc[3] / samples;
+    }
+  }
+}
+
+function imageWipePost(data, p, w, h) {
+  const prog = clamp(n(p, 'progress', 50) / 100, 0, 1);
+  const feather = clamp(n(p, 'feather', 15), 0, 100) / 100;
+  const angle = (n(p, 'angle', 0) * Math.PI) / 180;
+  const ca = Math.cos(angle), sa = Math.sin(angle);
+  const denom = Math.max(1e-6, Math.abs(ca) * w * 0.5 + Math.abs(sa) * h * 0.5);
+  const fw = 0.02 + feather * 1.1;
+  const edge = -1 - fw / 2 + prog * (2 + fw);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const pv = ((x + 0.5 - w / 2) * ca + (y + 0.5 - h / 2) * sa) / denom;
+      const k = clamp((edge - pv) / fw + 0.5, 0, 1);
+      if (k >= 1) continue;
+      data[(y * w + x) * 4 + 3] *= k;
+    }
+  }
+}
+
+function fourColorGradientOverlay(ctx, w, h, p, t) {
+  const op = clamp(n(p, 'opacity', 55) / 100, 0, 1);
+  if (op <= 0.01) return;
+  const cols = [
+    hexRgb(p && p.cTL, [255, 59, 78]), hexRgb(p && p.cTR, [255, 179, 71]),
+    hexRgb(p && p.cBL, [46, 139, 255]), hexRgb(p && p.cBR, [57, 230, 168]),
+  ];
+  const corners = [[0, 0], [w, 0], [0, h], [w, h]];
+  const drift = clamp(n(p, 'drift', 0), 0, 100) / 100;
+  const rad = Math.hypot(w, h) * 0.9;
+  ctx.save();
+  ctx.filter = 'none';
+  ctx.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 4; i++) {
+    let cx = corners[i][0], cy = corners[i][1];
+    if (drift > 0.01) {
+      cx += Math.sin(t * 0.8 + i * 1.7) * w * 0.12 * drift;
+      cy += Math.cos(t * 0.7 + i * 2.3) * h * 0.12 * drift;
+    }
+    const c = cols[i];
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    g.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},0.95)`);
+    g.addColorStop(0.55, `rgba(${c[0]},${c[1]},${c[2]},0.35)`);
+    g.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`);
+    ctx.globalAlpha = op * (i === 0 ? 0.62 : 0.46);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.restore();
+}
+
+function ellipseOverlay(ctx, w, h, p, t) {
+  const op = clamp(n(p, 'opacity', 90) / 100, 0, 1);
+  if (op <= 0.01) return;
+  const cx = (clamp(n(p, 'x', 50), 0, 100) / 100) * w;
+  const cy = (clamp(n(p, 'y', 50), 0, 100) / 100) * h;
+  const rx = Math.max(1, (clamp(n(p, 'width', 55), 2, 200) / 100) * w * 0.5);
+  const ry = Math.max(1, (clamp(n(p, 'height', 35), 2, 200) / 100) * h * 0.5);
+  const stroke = Math.max(0, (clamp(n(p, 'thickness', 9), 0, 100) / 100) * Math.min(w, h) * 0.5);
+  const fill = clamp(n(p, 'fill', 0), 0, 100) / 100;
+  const soft = (clamp(n(p, 'softness', 8), 0, 100) / 100) * Math.min(w, h) * 0.12;
+  const col = hexRgb(p && p.color, [255, 255, 255]);
+  ctx.save();
+  ctx.filter = soft > 0.3 ? `blur(${soft.toFixed(2)}px)` : 'none';
+  ctx.globalAlpha = op;
+  ctx.translate(cx, cy);
+  ctx.rotate((clamp(n(p, 'rotation', 0), -180, 180) * Math.PI) / 180);
+  ctx.beginPath();
+  ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
+  if (fill > 0.005) {
+    ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${fill})`;
+    ctx.fill();
+  }
+  if (stroke > 0.3) {
+    ctx.strokeStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+    ctx.lineWidth = stroke;
+    ctx.stroke();
+  }
+  ctx.restore();
+}

@@ -12,6 +12,7 @@
 import { getAsset } from './state.js';
 import { api } from './util.js';
 import { effectById, effectNeedsBrowserRender } from './effects.js';
+import { maskIsActive } from './masks.js';
 import {
   renderClipToBuffer, createBuffer, getActiveCamera, aiMatteContext, aiMatteSourceKey,
 } from './renderer.js';
@@ -49,6 +50,9 @@ export function prerenderReason(clip) {
   if (!clip) return '';
   if (clip.kind === 'text') return 'text';
   if (clip.kind === 'compound') return 'compound';
+  // Masks (shapes, feather, pen outlines) are cut in the canvas renderer so
+  // the exported frames use exactly the same mask as the live preview.
+  if (maskIsActive(clip.mask)) return 'mask';
   if (hasPreviewOnlyFx(clip)) return 'effect';
   const baseTile = Number(clip.props && clip.props.tile) || 0;
   if (baseTile > 0.5) return 'tile';
@@ -372,7 +376,7 @@ export async function prerenderClipsForExport({ project, resolution, fps, onProg
         }
         done += 1;
         if (onProgress) {
-          const what = job.entry.reason === 'text' ? 'text' : job.entry.reason === 'compound' ? 'compound clip' : job.entry.reason === 'tile' ? 'Motion Tile' : 'effect';
+          const what = job.entry.reason === 'text' ? 'text' : job.entry.reason === 'compound' ? 'compound clip' : job.entry.reason === 'tile' ? 'Motion Tile' : job.entry.reason === 'mask' ? 'mask' : 'effect';
           onProgress(done / totalFrames, `Rendering ${what} frames for export (${done} / ${totalFrames})…`);
         }
         // Yield so the progress bar and window stay responsive.

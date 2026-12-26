@@ -19,6 +19,8 @@ import { openPresetSaveModal, openReplaceMediaModal } from './modals.js';
 import { toggleKeyframesPanel } from './keyframes.js';
 import { autoCenterClip } from './ai-features.js';
 import { openFaceStudio } from './face-studio.js';
+import { MASK_SHAPES, defaultMask, normalizeMask, maskShapeLabel } from './masks.js';
+import { startPenMask, cancelPenMask, finishPenMask, penState } from './mask-editor.js';
 
 let tabsEl = null;
 let bodyEl = null;
@@ -544,6 +546,151 @@ function addTransformSection(clip) {
   sec.appendChild(tileWrap);
 }
 
+/* ---------------- Properties: Mask ---------------- */
+
+const MASK_KINDS = ['video', 'image', 'solid', 'compound', 'text'];
+
+function commitMask(clip, label, fn, opts = {}) {
+  commit(label, () => {
+    if (!clip.mask) return;
+    fn(clip.mask);
+    clip.mask = normalizeMask(clip.mask);
+  }, opts);
+}
+
+function maskShapeButton(clip, shapeId, active) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `btn btn-ghost btn-sm insp-mask-shape ${active ? 'active' : ''}`;
+  b.dataset.shape = shapeId;
+  const s = MASK_SHAPES.find((x) => x.id === shapeId);
+  const label = shapeId === 'pen' ? (clip.mask && clip.mask.shape === 'pen' ? 'Redraw Pen' : 'Draw with Pen') : (s ? s.label : shapeId);
+  b.innerHTML = `${icon(shapeId === 'pen' ? 'pen' : 'mask')}<span>${escapeHtml(label)}</span>`;
+  b.title = shapeId === 'pen'
+    ? 'Draw a custom mask outline on the preview: click to add points, then click the first point or press Enter to close it.'
+    : `Mask the clip with a ${label.toLowerCase()} shape.`;
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (shapeId === 'pen') { startPenMask(clip.id); return; }
+    if (clip.mask && clip.mask.shape === shapeId) return;
+    if (!clip.mask) {
+      commit('Add mask', () => { clip.mask = defaultMask(shapeId); });
+      toast(`${maskShapeLabel(shapeId)} mask added — drag it in the preview to move or resize it`, 'success', 2200);
+      return;
+    }
+    commitMask(clip, 'Change mask shape', (m) => { m.shape = shapeId; }, {});
+  });
+  return b;
+}
+
+function addMaskSection(clip) {
+  if (!MASK_KINDS.includes(clip.kind)) return;
+  const mask = clip.mask;
+  const drawing = penState();
+  const penHere = !!(drawing.active && drawing.clipId === clip.id);
+  const sec = addSection(bodyEl, 'Mask', {
+    icon: 'mask',
+    action: mask ? {
+      label: 'Remove', icon: 'trash', className: 'danger-text', title: 'Remove the mask and show the whole clip again',
+      onClick: () => {
+        if (penHere) cancelPenMask();
+        commit('Remove mask', () => { clip.mask = null; });
+        toast('Mask removed');
+      },
+    } : null,
+  });
+
+  if (penHere) {
+    const hint = document.createElement('div');
+    hint.className = 'insp-hint insp-mask-pen-hint';
+    hint.innerHTML = `<strong>Pen tool:</strong> click the preview to add points (${drawing.count} placed). Click the first point or press <kbd>Enter</kbd> to close the shape. <kbd>Backspace</kbd> removes the last point, <kbd>Esc</kbd> cancels.`;
+    sec.appendChild(hint);
+    const row = document.createElement('div');
+    row.className = 'insp-mini-actions';
+    row.innerHTML = `<button type="button" class="btn btn-primary btn-sm" id="mask-pen-finish" ${drawing.count < 3 ? 'disabled' : ''}>${icon('check')}<span>Finish Outline</span></button><button type="button" class="btn btn-ghost btn-sm" id="mask-pen-cancel">${icon('close')}<span>Cancel</span></button>`;
+    row.querySelector('#mask-pen-finish').addEventListener('click', () => finishPenMask());
+    row.querySelector('#mask-pen-cancel').addEventListener('click', () => cancelPenMask());
+    sec.appendChild(row);
+  }
+
+  if (!mask) {
+    if (!penHere) {
+      const hint = document.createElement('div');
+      hint.className = 'insp-hint';
+      hint.innerHTML = 'Cut this clip into a shape. Pick a premade shape, or draw your own outline with the <strong>Pen</strong> tool on the preview. Every mask can be resized and feathered.';
+      sec.appendChild(hint);
+      const grid = document.createElement('div');
+      grid.className = 'insp-mask-shapes';
+      for (const s of MASK_SHAPES) grid.appendChild(maskShapeButton(clip, s.id, false));
+      sec.appendChild(grid);
+    }
+    return;
+  }
+
+  // Shape switcher: premade shapes and the Pen tool.
+  const chips = document.createElement('div');
+  chips.className = 'insp-mask-shapes'; 
+  for (const s of MASK_SHAPES) chips.appendChild(maskShapeButton(clip, s.id, mask.shape === s.id && !penHere));
+  sec.appendChild(chips);
+
+  if (mask.shape === 'pen' && !penHere) {
+    const note = document.createElement('div');
+    note.className = 'insp-hint';
+    note.innerHTML = `Custom pen outline · ${(mask.points || []).length} points. Drag the round points in the preview to reshape it.`;
+    sec.appendChild(note);
+  }
+
+  // Feather + invert.
+  sec.appendChild(makeValueControl({
+    label: 'Feather', min: 0, max: 100, step: 1, unit: '%', def: 0,
+    getValue: () => (clip.mask ? clip.mask.feather : 0),
+    onChange: (v) => commitMask(clip, 'Mask feather', (m) => { m.feather = v; }, { coalesce: `mask-feather:${clip.id}` }),
+    hint: 'Softens the mask edge. 0% is a crisp cut; higher values blend the edge into the frame.',
+  }));
+  sec.appendChild(makeToggleControl({
+    label: 'Invert Mask', hint: 'Cut out the inside of the shape and keep the rest of the clip',
+    getValue: () => !!(clip.mask && clip.mask.inverted),
+    onChange: (on) => commitMask(clip, on ? 'Invert mask' : 'Un-invert mask', (m) => { m.inverted = !!on; }),
+  }));
+
+  // Size, position and rotation (also draggable in the preview).
+  sec.appendChild(makeValueControl({
+    label: 'Width', min: 5, max: 300, step: 1, unit: '%', def: 70,
+    getValue: () => (clip.mask ? clip.mask.width : 70),
+    onChange: (v) => commitMask(clip, 'Mask width', (m) => { m.width = v; }, { coalesce: `mask-width:${clip.id}` }),
+    hint: 'Mask width as a share of the frame. Drag the side handles in the preview for the same control.',
+  }));
+  sec.appendChild(makeValueControl({
+    label: 'Height', min: 5, max: 300, step: 1, unit: '%', def: 70,
+    getValue: () => (clip.mask ? clip.mask.height : 70),
+    onChange: (v) => commitMask(clip, 'Mask height', (m) => { m.height = v; }, { coalesce: `mask-height:${clip.id}` }),
+    hint: 'Mask height as a share of the frame. Drag the top or bottom handles in the preview for the same control.',
+  }));
+  sec.appendChild(makeValueControl({
+    label: 'Position X', min: -100, max: 100, step: 0.5, unit: '%', def: 0,
+    getValue: () => (clip.mask ? clip.mask.x : 0),
+    onChange: (v) => commitMask(clip, 'Move mask', (m) => { m.x = v; }, { coalesce: `mask-x:${clip.id}` }),
+    hint: 'Moves the mask left or right. You can also drag the shape inside the preview.',
+  }));
+  sec.appendChild(makeValueControl({
+    label: 'Position Y', min: -100, max: 100, step: 0.5, unit: '%', def: 0,
+    getValue: () => (clip.mask ? clip.mask.y : 0),
+    onChange: (v) => commitMask(clip, 'Move mask', (m) => { m.y = v; }, { coalesce: `mask-y:${clip.id}` }),
+    hint: 'Moves the mask up or down.',
+  }));
+  sec.appendChild(makeValueControl({
+    label: 'Rotation', min: -180, max: 180, step: 0.5, unit: '°', def: 0,
+    getValue: () => (clip.mask ? clip.mask.rotation : 0),
+    onChange: (v) => commitMask(clip, 'Rotate mask', (m) => { m.rotation = v; }, { coalesce: `mask-rot:${clip.id}` }),
+    hint: 'Rotates the mask around its centre. Drag the round knob in the preview to rotate freely.',
+  }));
+
+  const tip = document.createElement('div');
+  tip.className = 'insp-hint';
+  tip.innerHTML = 'The mask cuts the finished layer, so it clips the clip’s effects and colour too. In the preview: drag the shape to move it, drag a handle to resize it, drag the round knob to rotate it.';
+  sec.appendChild(tip);
+}
+
 /* ---------------- Properties: 3D Camera ---------------- */
 
 function addCameraSection(clip) {
@@ -1056,6 +1203,7 @@ function renderProperties(clip) {
   if (clip.kind === 'audio') addVoiceToolsSection(clip);
   if (clip.kind === 'compound') addCompoundSection(clip);
   addTransformSection(clip);
+  addMaskSection(clip);
   if (clip.kind === 'video') addTimeRemapSection(clip);
   addAiToolsSection(clip);
   addAnimationsSection(clip);
@@ -1280,7 +1428,8 @@ function structureSig() {
   const tabs = state.openEffectTabs.map((t) => `${t.key}:${t.effectId}`).join(',');
   const trk = clip.timeRemap && clip.timeRemap.enabled ? `1:${(clip.timeRemap.keys || []).map((k) => k.id).join(',')}` : '0';
   const ft = clip.faceTrack ? `${clip.faceTrack.frames || 0}:${clip.faceTrack.summary || ''}` : '';
-  return [state.selectedClipId, state.activeRightTab, tabs, clip.kind, clip.name, clip.assetId || '', clip.freeze ? 1 : 0, clip.audioDetached ? 1 : 0, clip.showWaveform ? 1 : 0, (clip.markers || []).length, fxIds, animIds, kfPaths, trans, clip.reverse ? 1 : 0, clip.props && clip.props.invert ? 1 : 0, clip.props && clip.props.solidColor ? clip.props.solidColor : '', clip.voiceAi || '', trk, ft, clip.linkId || '', clip.groupId || '', clip.props && clip.props.is3D ? 1 : 0].join('|');
+  const mk = clip.mask ? `${clip.mask.shape}:${(clip.mask.points || []).length}:${clip.mask.inverted ? 1 : 0}:${clip.mask.enabled === false ? 0 : 1}` : 'none';
+  return [state.selectedClipId, state.activeRightTab, tabs, clip.kind, clip.name, clip.assetId || '', clip.freeze ? 1 : 0, clip.audioDetached ? 1 : 0, clip.showWaveform ? 1 : 0, (clip.markers || []).length, fxIds, animIds, kfPaths, trans, clip.reverse ? 1 : 0, clip.props && clip.props.invert ? 1 : 0, clip.props && clip.props.solidColor ? clip.props.solidColor : '', clip.voiceAi || '', trk, ft, clip.linkId || '', clip.groupId || '', clip.props && clip.props.is3D ? 1 : 0, mk].join('|');
 }
 
 function scheduleRefresh() {
@@ -1358,6 +1507,7 @@ export function initInspector() {
     else scheduleRefresh();
   });
   on('gesture-end', () => { scheduleRefresh(); });
+  on('mask-pen', () => { lastSig = ''; renderInspector(true); });
   on('kf-selection', () => { /* keyframe selection changes don't alter inspector fields */ });
 }
 

@@ -830,6 +830,48 @@ html[data-theme-mode="light"] .tp-grid-line { background-image: linear-gradient(
 }
 .pv-gizmo-rotate:active { cursor: grabbing; }
 
+/* ================= Preview mask editor (shapes, pen, handles) ================= */
+.pv-mask-layer { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.pv-mask-layer.hidden { display: none !important; }
+body.ft-active .pv-mask-layer { display: none !important; }
+.pv-mask-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pv-mask-shape {
+  fill: rgba(var(--accent-rgb, 255, 84, 52), 0.12); stroke: var(--accent, #ff5434); stroke-width: 1.6;
+  stroke-dasharray: 6 4; stroke-linejoin: round; cursor: move; touch-action: none;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.55));
+}
+.pv-mask-layer.is-dragging .pv-mask-shape { cursor: grabbing; }
+.pv-mask-handle {
+  fill: #f8fafc; stroke: var(--accent, #ff5434); stroke-width: 2; pointer-events: all; cursor: pointer; touch-action: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+.pv-mask-handle.pv-mask-nw, .pv-mask-handle.pv-mask-se { cursor: nwse-resize; }
+.pv-mask-handle.pv-mask-ne, .pv-mask-handle.pv-mask-sw { cursor: nesw-resize; }
+.pv-mask-handle.pv-mask-n, .pv-mask-handle.pv-mask-s { cursor: ns-resize; }
+.pv-mask-handle.pv-mask-e, .pv-mask-handle.pv-mask-w { cursor: ew-resize; }
+.pv-mask-handle.pv-mask-rotate { fill: var(--accent, #ff5434); stroke: #fff; cursor: grab; }
+.pv-mask-handle.pv-mask-rotate:active { cursor: grabbing; }
+.pv-mask-rotate-line { stroke: var(--accent, #ff5434); stroke-width: 1.5; stroke-dasharray: 3 3; pointer-events: none; }
+.pv-mask-vertex {
+  fill: #0b0d12; stroke: #ff5434; stroke-width: 2; pointer-events: all; cursor: grab; touch-action: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+.pv-mask-vertex:active { cursor: grabbing; }
+.pv-mask-pen-line { fill: none; stroke: #fff; stroke-width: 1.6; stroke-dasharray: 6 4; pointer-events: none; }
+.pv-mask-pen-close { fill: none; stroke: var(--accent, #ff5434); stroke-width: 1.4; stroke-dasharray: 2 5; pointer-events: none; opacity: 0.9; }
+.pv-mask-pen-dot { fill: var(--accent, #ff5434); stroke: #fff; stroke-width: 1.6; pointer-events: none; }
+.pv-mask-pen-dot.is-first { fill: #fff; stroke: var(--accent, #ff5434); stroke-width: 2.4; }
+.pv-mask-pen-hit { position: absolute; inset: 0; pointer-events: none; cursor: crosshair; touch-action: none; }
+.pv-mask-layer.is-pen .pv-mask-pen-hit { pointer-events: auto; }
+
+/* Mask section in the Properties inspector */
+.insp-mask-shapes { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.insp-mask-shape { padding: 5px 8px; font-size: 11px; gap: 4px; border: 1px solid var(--border, #2a2b2e); border-radius: 8px; }
+.insp-mask-shape .ic { width: 13px; height: 13px; }
+.insp-mask-shape.active { border-color: var(--accent, #ff5434); color: var(--accent, #ff5434); background: var(--accent-soft, rgba(var(--accent-rgb), 0.12)); }
+.insp-mask-pen-hint { border: 1px solid rgba(var(--accent-rgb, 255, 84, 52), 0.45); background: rgba(var(--accent-rgb, 255, 84, 52), 0.08); border-radius: 8px; padding: 7px 9px; }
+.insp-mask-pen-hint kbd { font-family: var(--mono); font-size: 10px; padding: 1px 4px; border-radius: 4px; border: 1px solid var(--border, #2a2b2e); background: rgba(0, 0, 0, 0.25); }
+
 /* ================= AI Face Track overlay ================= */
 .ft-layer { position: absolute; inset: 0; z-index: 9; overflow: hidden; }
 .ft-layer.hidden { display: none !important; }

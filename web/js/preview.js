@@ -80,23 +80,79 @@ function getVideoFor(clip) {
     el.muted = true;
     el.style.display = 'none';
     el.src = assetUrl(asset.id);
-    const e = { el, assetId: asset.id, pending: null };
-    const applyPending = () => {
-      if (e.pending != null && el.readyState >= 1) {
-        const t = e.pending;
-        e.pending = null;
+    // `desired` is the newest source time the preview wants, `frame` keeps the
+    // last decoded frame as a snapshot so the canvas never flashes a blank or
+    // wrong-place frame while a seek is still running (fast playhead scrubs).
+    const e = { el, assetId: asset.id, desired: null, frame: null, hasFrame: false, frameTime: -1 };
+    const captureFrame = () => {
+      if (el.readyState < 2 || !el.videoWidth || !el.videoHeight) return;
+      const cw = Math.min(480, el.videoWidth);
+      const ch = Math.max(2, Math.round((cw * el.videoHeight) / el.videoWidth));
+      if (!e.frame) e.frame = document.createElement('canvas');
+      if (e.frame.width !== cw || e.frame.height !== ch) { e.frame.width = cw; e.frame.height = ch; }
+      try {
+        e.frame.getContext('2d').drawImage(el, 0, 0, cw, ch);
+        e.hasFrame = true;
+        e.frameTime = el.currentTime;
+      } catch (_) { /* keep the previous snapshot */ }
+    };
+    const chaseDesired = () => {
+      if (state.playing || el.readyState < 1 || el.seeking || e.desired == null) return;
+      const dur = Number.isFinite(el.duration) && el.duration > 0 ? Math.max(0.01, el.duration - 0.01) : e.desired;
+      const t = clamp(e.desired, 0, dur);
+      if (Math.abs(el.currentTime - t) > 0.018) {
         try { el.currentTime = t; } catch (_) { /* ignore */ }
       }
     };
-    el.addEventListener('loadedmetadata', applyPending);
-    el.addEventListener('loadeddata', () => { applyPending(); scheduleRender(); });
-    el.addEventListener('seeked', () => { if (!state.playing) scheduleRender(); });
+    el.addEventListener('loadedmetadata', () => { chaseDesired(); });
+    el.addEventListener('loadeddata', () => { chaseDesired(); captureFrame(); scheduleRender(); });
+    el.addEventListener('seeked', () => {
+      if (state.playing) return;
+      // A newer target may have arrived while this seek was running: chase the
+      // newest one first and only redraw once the frame matches it.
+      if (e.desired != null) {
+        const dur = Number.isFinite(el.duration) && el.duration > 0 ? Math.max(0.01, el.duration - 0.01) : e.desired;
+        const t = clamp(e.desired, 0, dur);
+        if (Math.abs(el.currentTime - t) > 0.018) {
+          try { el.currentTime = t; } catch (_) { /* ignore */ }
+          return;
+        }
+      }
+      captureFrame();
+      scheduleRender();
+    });
     el.addEventListener('canplay', () => scheduleRender());
     document.body.appendChild(el);
     entry = e;
     videoPool.set(clip.id, entry);
   }
   return entry;
+}
+
+/**
+ * Seek a paused video to `target`. Only one seek runs at a time: while the
+ * element is seeking, the newest target is stored and the 'seeked' handler
+ * starts the follow-up seek, so fast playhead moves never cancel and restart
+ * the decoder on every pointer event.
+ */
+function seekVideoPaused(entry, target) {
+  if (!entry) return;
+  const el = entry.el;
+  entry.desired = target;
+  if (el.readyState < 1 || el.seeking) return;
+  if (Math.abs(el.currentTime - target) > 0.02) {
+    try { el.currentTime = target; } catch (_) { /* ignore */ }
+  }
+}
+
+/** Video element for the renderer: live video when it shows the wanted frame, else the last snapshot. */
+function frameVideoFor(clipId) {
+  const e = videoPool.get(clipId);
+  if (!e) return null;
+  const el = e.el;
+  if (el.readyState >= 2 && !el.seeking) return el;
+  if (e.hasFrame && e.frame) return e.frame;
+  return null;
 }
 
 function getAudioCtx() {
@@ -240,16 +296,11 @@ function prepareClip(clip, local) {
     // video paused and seek to the exact source frame instead of playing it.
     if (!el.paused) el.pause();
     if (el.playbackRate !== 1) el.playbackRate = 1;
-    if (el.readyState >= 1) {
-      if (Math.abs(el.currentTime - target) > 0.018) {
-        try { el.currentTime = target; } catch (_) { /* ignore */ }
-      }
-    } else {
-      entry.pending = target;
-    }
+    seekVideoPaused(entry, target);
     return;
   }
   if (state.playing && !buffering) {
+    entry.desired = target;
     if (el.playbackRate !== rate) el.playbackRate = rate;
     if (el.readyState >= 1) {
       // Never yank a video backwards when it is only slightly ahead of the
@@ -260,8 +311,6 @@ function prepareClip(clip, local) {
       if (Math.abs(drift) > tolerance && !el.seeking) {
         try { el.currentTime = target; } catch (_) { /* ignore */ }
       }
-    } else {
-      entry.pending = target;
     }
     if (el.paused) {
       const p = el.play();
@@ -269,13 +318,7 @@ function prepareClip(clip, local) {
     }
   } else {
     if (!el.paused) el.pause();
-    if (el.readyState >= 1) {
-      if (Math.abs(el.currentTime - target) > 0.02) {
-        try { el.currentTime = target; } catch (_) { /* ignore */ }
-      }
-    } else {
-      entry.pending = target;
-    }
+    seekVideoPaused(entry, target);
   }
 }
 
@@ -302,9 +345,9 @@ function prerollUpcoming(renderTime) {
       const el = entry.el;
       if (active || !el.paused || clipUsesSteppedFrames(clip)) continue;
       if (el.readyState >= 1) {
-        if (Math.abs(el.currentTime - target) > 0.05) { try { el.currentTime = target; } catch (_) { /* ignore */ } }
+        if (!el.seeking && Math.abs(el.currentTime - target) > 0.05) seekVideoPaused(entry, target);
       } else {
-        entry.pending = target;
+        entry.desired = target;
       }
     }
   }
@@ -395,24 +438,33 @@ export function stopAllPreviewMedia() {
 /* ---------------- Rendering ---------------- */
 
 let renderQueued = false;
+let renderRaf = 0;
 export function scheduleRender() {
   if (renderQueued) return;
   renderQueued = true;
-  requestAnimationFrame(() => {
+  renderRaf = requestAnimationFrame(() => {
     renderQueued = false;
+    renderRaf = 0;
     renderNow();
   });
 }
 
 export function renderNow() {
   if (!canvas || !state.ready || !state.project) return;
+  // A direct render supersedes a queued animation-frame render, so one
+  // playhead move never paints the same frame twice.
+  if (renderQueued) {
+    cancelAnimationFrame(renderRaf);
+    renderQueued = false;
+    renderRaf = 0;
+  }
   activeVideoIds = new Set();
   const dur = projectDuration();
   const safeTime = dur > 0 ? Math.min(state.playhead, Math.max(0, dur - 0.001)) : 0;
   prerollUpcoming(safeTime);
   const env = {
     getImage: (assetId) => getImageFor(assetId),
-    getVideo: (clipId) => { const e = videoPool.get(clipId); return e ? e.el : null; },
+    getVideo: (clipId) => frameVideoFor(clipId),
     prepareClip,
     getAssetMeta: (assetId) => getAsset(assetId),
   };

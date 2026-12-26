@@ -5,6 +5,7 @@ import { hash2 } from './fx-core.js';
 import { effectById, defaultParams } from './effects.js';
 import { defaultTransitionParams, transitionById } from './transitions.js';
 import { getAiMatte, applyAiMatteToBuffer } from './ai-segment.js';
+import { applyMaskToCanvas, maskIsActive } from './masks.js';
 
 export const DEFAULT_COLOR = {
   exposure: 0, contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0,
@@ -1093,8 +1094,11 @@ function getClipSource(clip, local, env) {
   if (clip.kind === 'video' || clip.freeze) {
     if (typeof env.prepareClip === 'function') env.prepareClip(clip, local);
     const video = typeof env.getVideo === 'function' ? env.getVideo(clip.id) : null;
-    if (video && video.readyState >= 2) {
-      return { source: video, sw: video.videoWidth || 16, sh: video.videoHeight || 9 };
+    // getVideo returns either the live <video> element (ready) or the last
+    // decoded frame snapshot as a <canvas> while a seek is still running.
+    const isSnapshot = !!(video && video.tagName === 'CANVAS');
+    if (video && (isSnapshot || video.readyState >= 2)) {
+      return { source: video, sw: video.videoWidth || video.width || 16, sh: video.videoHeight || video.height || 9 };
     }
     const meta = env.getAssetMeta ? env.getAssetMeta(clip.assetId) : null;
     const fallback = env.getImage ? env.getImage(clip.assetId) : null;
@@ -1320,6 +1324,9 @@ export function renderClipToBuffer(buf, clip, local, env) {
     }
   }
   applyEffectsAndColor(buf, w, h, co, activeFx, local);
+  // Masks cut the finished layer (after effects and color), so the shape also
+  // clips the graded and effect-processed picture.
+  if (maskIsActive(clip.mask)) applyMaskToCanvas(buf, clip.mask);
 }
 
 // AI matte cache identity: asset + every setting that changes which source

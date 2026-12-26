@@ -11,6 +11,7 @@ import { initKeyframes } from './keyframes.js';
 import { initInspector } from './inspector.js';
 import { initTimeline } from './timeline.js';
 import { initPreviewGizmo } from './preview-gizmo.js';
+import { initMaskEditor } from './mask-editor.js';
 import { initFaceTrack } from './face-track.js';
 import { initModals, openRenameProjectModal, openModal, closeModal } from './modals.js';
 import { initShortcuts, openShortcutsModal } from './shortcuts.js';
@@ -332,6 +333,7 @@ async function start() {
   // UI modules register their event listeners before data arrives.
   initPreview();
   initPreviewGizmo();
+  initMaskEditor();
   initFaceTrack();
   initLibrary();
   initKeyframes();

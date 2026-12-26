@@ -274,6 +274,8 @@ const P = {
   marker: '<path d="M6 3v18M6 4h11l-2.5 4L17 12H6"/>',
   paste: '<rect x="5" y="5" width="14" height="16" rx="2.5"/><path d="M9 5V3.8h6V5M9 10h6M9 14h6"/>',
   palette: '<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 2-2c0-1.7 1.3-3 3-3H19a2 2 0 0 0 2-2c0-5.5-4-11-9-11Z"/>',
+  mask: '<rect x="3" y="4" width="18" height="16" rx="3" stroke-dasharray="3.2 2.6"/><circle cx="12" cy="12" r="4.2"/>',
+  pen: '<path d="M4 20l1-4.2L16.2 4.6a2.2 2.2 0 0 1 3.1 3.1L8.1 19 4 20Z"/><path d="M14.4 6.4l3.2 3.2"/>',
 };
 
 export function icon(name, cls = '') {

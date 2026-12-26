@@ -12,8 +12,8 @@ import {
   toggleClipWaveform, copySelectedClips, cutSelectedClips, pasteClips, hasClipClipboard,
   extractAudioFromClip, fitClipToComp, copyEffectsFromClip, pasteEffectsToClip,
   copyKeyframesFromClip, pasteKeyframesToClip, hasCopiedEffects, hasCopiedKeyframes, fitKeyframesToClipLength,
-  toggleMainMagnet, linkSelectedClips, unlinkSelectedClips, makeCompoundClipFromSelection, releaseCompoundClip,
-  toggleClipFlag, setVoiceAi, linkedMoveClips, timeRemapActive, setTimeRemapEnabled,
+  linkSelectedClips, unlinkSelectedClips, makeCompoundClipFromSelection, releaseCompoundClip,
+  toggleClipFlag, setVoiceAi, linkedMoveClips, timeRemapActive, setTimeRemapEnabled, packMainTrackRaw,
 } from './state.js';
 import { renderKeyframesPanel, toggleKeyframesPanel } from './keyframes.js';
 import { seekTo } from './preview.js';
@@ -68,7 +68,7 @@ function chooseTickStep(pps) {
 
 function timelineSig() {
   if (!state.project) return 'boot';
-  const parts = [state.timelineZoom.toFixed(2), state.showKeyframes ? 1 : 0, state.project.mainMagnet ? 1 : 0];
+  const parts = [state.timelineZoom.toFixed(2), state.showKeyframes ? 1 : 0];
   for (const t of state.project.tracks) {
     parts.push(`${t.id}:${t.hidden ? 1 : 0}${t.muted ? 1 : 0}${t.locked ? 1 : 0}`);
     for (const c of t.clips) {
@@ -238,8 +238,6 @@ function renderToolbar() {
   addBtn('link', 'command', 'Link', 'Link selected layers so they move together on the timeline (e.g. text, audio and adjustment layers to a video layer)', () => linkSelectedClips('link'));
   addBtn('group', 'folder', 'Group', 'Group selected clips — clicking any member selects the whole group, and they move together', () => linkSelectedClips('group'));
   addBtn('compound', 'copy', 'Compound', 'Turn the selected layers into one reusable compound clip on a new track above', () => makeCompoundClipFromSelection());
-  addBtn('magnet-main', 'magnet', 'Main Magnet', 'Main track magnet — main-track clips always follow each other with no gaps (preview holds gaps with the last main frame; MP4 export does not)', () => toggleMainMagnet(), { active: !!(state.project && state.project.mainMagnet), className: 'tl-tool-toggle' });
-  sep();
   addBtn('snap', 'magnet', 'Snap', 'Snap clips to clip edges, the playhead and beat marks (N). Hold Alt while dragging to bypass.', () => {
     state.snapEnabled = state.snapEnabled === false;
     emit('ui', { snap: true });
@@ -282,10 +280,7 @@ function renderToolbar() {
 
 function beginScrub(e, ppsRef) {
   e.preventDefault();
-  if (state.playing) {
-    // seekTo pauses playback and emits the playhead event.
-  }
-  const seekAt = (ev) => {
+  const seekToEvent = (ev) => {
     const rect = tlContent.getBoundingClientRect();
     const pps = ppsRef.pps;
     const raw = (ev.clientX - rect.left) / pps;
@@ -295,9 +290,28 @@ function beginScrub(e, ppsRef) {
     if (snap) t = snap;
     seekTo(t);
   };
-  seekAt(e);
-  const onMove = (ev) => seekAt(ev);
+  // One playhead move per animation frame while dragging: a high-rate mouse
+  // would otherwise fire dozens of seeks and decoder work every frame.
+  let pendingEv = null;
+  let raf = 0;
+  const flush = () => {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (pendingEv) { const ev = pendingEv; pendingEv = null; seekToEvent(ev); }
+  };
+  seekToEvent(e);
+  const onMove = (ev) => {
+    pendingEv = ev;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      if (!pendingEv) return;
+      const next = pendingEv;
+      pendingEv = null;
+      seekToEvent(next);
+    });
+  };
   const onUp = () => {
+    flush();
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onUp);
@@ -305,6 +319,20 @@ function beginScrub(e, ppsRef) {
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', onUp);
+}
+
+/** Keep the main-track clip boxes in sync with their packed start times during a drag. */
+function syncMainDom(pps) {
+  const main = state.project && state.project.tracks.find((t) => t.kind === 'main');
+  if (!main || !tracksEl) return;
+  const row = tracksEl.querySelector(`.tl-track[data-track-id="${main.id}"]`);
+  if (!row) return;
+  for (const c of main.clips) {
+    const cel = row.querySelector(`.tl-clip[data-clip-id="${c.id}"]`);
+    if (!cel) continue;
+    cel.style.left = `${c.start * pps}px`;
+    if (cel.classList.contains('trimming')) cel.style.width = `${Math.max(16, c.duration * pps)}px`;
+  }
 }
 
 function attachScrub(el, ppsRef) {
@@ -432,9 +460,9 @@ function renderTrackHeads() {
     row.title = TRACK_HINTS[track.kind] || '';
     row.innerHTML = `
       <span class="tl-head-ic">${icon(TRACK_ICONS[track.kind] || 'media')}</span>
-      <div class="tl-head-text"><strong>${escapeHtml(track.name)}</strong><span>${track.clips.length} clip${track.clips.length === 1 ? '' : 's'}${track.kind === 'main' && state.project.mainMagnet ? ' · magnet on' : ''}</span></div>
+      <div class="tl-head-text"><strong>${escapeHtml(track.name)}</strong><span>${track.clips.length} clip${track.clips.length === 1 ? '' : 's'}${track.kind === 'main' ? ' · magnet on' : ''}</span></div>
       <div class="tl-head-btns">
-        ${track.kind === 'main' ? `<button type="button" class="icon-btn tl-head-btn tl-head-magnet ${state.project.mainMagnet ? 'is-on' : ''}" data-magnet="1" title="${state.project.mainMagnet ? 'Turn off main track magnet' : 'Turn on main track magnet (clips follow each other without gaps; preview-only last-frame hold)'}" aria-pressed="${state.project.mainMagnet ? 'true' : 'false'}">${icon('magnet')}</button>` : ''}
+        ${track.kind === 'main' ? `<span class="tl-head-btn tl-head-magnet is-on" title="Main track magnet is always on — main clips stay joined with no gaps">${icon('magnet')}</span>` : ''}
         ${isAudio
           ? `<button type="button" class="icon-btn tl-head-btn ${track.muted ? 'is-off' : ''}" data-flag="muted" title="${track.muted ? 'Unmute' : 'Mute'} ${escapeHtml(track.name)}">${icon(track.muted ? 'mute' : 'volume')}</button>`
           : `<button type="button" class="icon-btn tl-head-btn ${track.hidden ? 'is-off' : ''}" data-flag="hidden" title="${track.hidden ? 'Show' : 'Hide'} ${escapeHtml(track.name)}">${icon(track.hidden ? 'eyeOff' : 'eye')}</button>`}
@@ -442,9 +470,6 @@ function renderTrackHeads() {
       </div>`;
     row.querySelectorAll('[data-flag]').forEach((b) => {
       b.addEventListener('click', (e) => { e.stopPropagation(); toggleTrackFlag(track.id, b.dataset.flag); });
-    });
-    row.querySelectorAll('[data-magnet]').forEach((b) => {
-      b.addEventListener('click', (e) => { e.stopPropagation(); toggleMainMagnet(); });
     });
     host.appendChild(row);
   }
@@ -810,7 +835,9 @@ function resolveVerticalPlan(clientY, clip, start, startY = clientY) {
     return makeNew('after');
   }
   if (sameSourceRow) return { type: 'existing', track, sameTrack: true };
-  if (trackAcceptsClip(track, clip) && trackRangeFree(track, start, clip.duration, clip.id)) {
+  // The main track never collides: a dropped clip is inserted where it lands
+  // and the whole track re-packs without gaps.
+  if (trackAcceptsClip(track, clip) && (track.kind === 'main' || trackRangeFree(track, start, clip.duration, clip.id))) {
     return { type: 'existing', track, sameTrack: false };
   }
   // Incompatible, locked or occupied row: make a new track next to it.
@@ -825,6 +852,9 @@ function startClipMove(el, clipId, trackId, e, pps) {
   const clip = found.clip;
   const origStart = clip.start;
   const origDur = clip.duration;
+  const mainHere = track.kind === 'main';
+  const mainOrder = mainHere ? track.clips.filter((c) => c.id !== clipId).slice().sort((a, b) => a.start - b.start) : null;
+  const mainOrigStarts = mainHere ? new Map(track.clips.map((c) => [c.id, c.start])) : null;
   // Linked layers and groups move together by the same horizontal delta.
   const moveGroup = linkedMoveClips(clipId);
   const linkedMode = moveGroup.length > 1;
@@ -911,6 +941,34 @@ function startClipMove(el, clipId, trackId, e, pps) {
       afterMutate('gesture', { live: true, timelineDrag: true });
       return;
     }
+    if (mainHere) {
+      // Main track magnet: a horizontal drag reorders the clip inside the
+      // chain, so it always clings to its neighbours and no gap can open.
+      // Dragging up or down off the row still moves it to another track.
+      const vplan = resolveVerticalPlan(ev.clientY, clip, raw, startY);
+      const stayOnMain = vplan.type === 'existing' && vplan.track && vplan.track.id === track.id;
+      if (stayOnMain) {
+        plan = { type: 'existing', track, sameTrack: true };
+        const center = raw + origDur / 2;
+        const order = mainOrder.slice();
+        let idx = 0;
+        for (let i = 0; i < order.length; i++) {
+          const mid = order[i].start + order[i].duration / 2;
+          if (center > mid) idx = i + 1;
+        }
+        order.splice(idx, 0, clip);
+        let cursor = 0;
+        for (const c of order) { c.start = round(cursor, 4); cursor += c.duration; }
+        syncMainDom(pps);
+        hideSnapLine();
+        clearDropVisuals();
+        afterMutate('gesture', { live: true, timelineDrag: true });
+        return;
+      }
+      // Leaving the main row: close the gap right away behind the dragged clip.
+      packMainTrackRaw(clipId);
+      syncMainDom(pps);
+    }
     const s1 = findSnap(raw, clipId, ev.altKey);
     if (s1) { target = s1.time; snap = s1; }
     else {
@@ -943,6 +1001,14 @@ function startClipMove(el, clipId, trackId, e, pps) {
     document.body.classList.remove('tl-dragging');
     el.classList.remove('dragging');
     if (!started) return;
+    if (!commitDrop && mainHere && mainOrigStarts) {
+      // Cancelled reorder: put every main clip back where it started.
+      for (const c of track.clips) {
+        if (mainOrigStarts.has(c.id)) c.start = mainOrigStarts.get(c.id);
+      }
+      track.clips.sort((a, b) => a.start - b.start);
+      syncMainDom(pps);
+    }
     if (linkedMode) {
       if (!commitDrop) {
         for (const g of groupOrig) { g.clip.start = g.start; if (g.el) g.el.style.left = `${g.start * pps}px`; }
@@ -999,11 +1065,15 @@ function startTrim(el, clipId, trackId, side, e, pps) {
   const fps = state.project.fps || 30;
   const startX = e.clientX;
   let started = false;
+  const mainHere = track.kind === 'main';
 
   let leftMin = prevEnd, leftMax = origEnd - 0.2;
   if (isTimedMedia) leftMin = Math.max(leftMin, orig.start - orig.inPoint / speed);
   leftMin = Math.max(0, Math.min(leftMin, leftMax));
-  let rightMin = orig.start + 0.2, rightMax = nextStart === Infinity ? 36000 : nextStart;
+  // Main track magnet: trimming ripples. The end can grow past the next clip
+  // (that clip slides right) and trimming the start shortens the clip in place
+  // (the following clips slide left), so the track never shows a gap.
+  let rightMin = orig.start + 0.2, rightMax = mainHere ? 36000 : (nextStart === Infinity ? 36000 : nextStart);
   if (isTimedMedia && asset && asset.duration) rightMax = Math.min(rightMax, orig.start + Math.max(0.2, (asset.duration - orig.inPoint) / speed));
   rightMax = Math.max(rightMin, rightMax);
 
@@ -1037,12 +1107,17 @@ function startTrim(el, clipId, trackId, side, e, pps) {
       target = clamp(target, leftMin, leftMax);
       if (state.snapEnabled !== false && !ev.altKey) target = clamp(Math.round(target * fps) / fps, leftMin, leftMax);
       const delta = target - orig.start;
-      clip.start = round(target, 4);
+      clip.start = round(mainHere ? orig.start : target, 4);
       clip.duration = round(origEnd - target, 4);
       if (isTimedMedia) clip.inPoint = round(Math.max(0, orig.inPoint + delta * speed), 4);
-      applyKeyframesFor(clip.start, clip.duration);
-      el.style.left = `${clip.start * pps}px`;
-      el.style.width = `${Math.max(16, clip.duration * pps)}px`;
+      applyKeyframesFor(target);
+      if (mainHere) {
+        packMainTrackRaw();
+        syncMainDom(pps);
+      } else {
+        el.style.left = `${clip.start * pps}px`;
+        el.style.width = `${Math.max(16, clip.duration * pps)}px`;
+      }
       showSnapLine(snapTime != null && Math.abs(snapTime - clip.start) < 0.02 ? snapTime : null, snapKind);
     } else {
       let targetEnd = origEnd + dx / pps;
@@ -1052,7 +1127,12 @@ function startTrim(el, clipId, trackId, side, e, pps) {
       if (state.snapEnabled !== false && !ev.altKey) targetEnd = clamp(Math.round(targetEnd * fps) / fps, rightMin, rightMax);
       clip.duration = round(targetEnd - orig.start, 4);
       applyKeyframesFor(clip.start, clip.duration);
-      el.style.width = `${Math.max(16, clip.duration * pps)}px`;
+      if (mainHere) {
+        packMainTrackRaw();
+        syncMainDom(pps);
+      } else {
+        el.style.width = `${Math.max(16, clip.duration * pps)}px`;
+      }
       showSnapLine(snapTime != null && Math.abs(snapTime - (clip.start + clip.duration)) < 0.02 ? snapTime : null, snapKind);
     }
     afterMutate('gesture', { live: true, timelineDrag: true });
@@ -1064,7 +1144,10 @@ function startTrim(el, clipId, trackId, side, e, pps) {
     hideSnapLine();
     document.body.classList.remove('tl-dragging');
     el.classList.remove('trimming');
-    if (started) endGesture();
+    if (started) {
+      afterMutate('gesture', { live: false, timelineDrag: true });
+      endGesture();
+    }
   };
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
@@ -1266,8 +1349,6 @@ function updateToolbarState() {
   if (snapBtn) snapBtn.classList.toggle('active', state.snapEnabled !== false);
   const keyBtn = $('#tl-keyframes');
   if (keyBtn) keyBtn.classList.toggle('active', !!state.showKeyframes);
-  const magnetBtn = $('#tl-magnet-main');
-  if (magnetBtn && state.project) magnetBtn.classList.toggle('active', !!state.project.mainMagnet);
   const zr = $('#tl-zoom-range');
   if (zr && document.activeElement !== zr) zr.value = String(clamp(state.timelineZoom || 70, MIN_PPS, 260));
   const lbl = $('#tl-zoom-label');

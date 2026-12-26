@@ -182,7 +182,7 @@
               <div class="card">
                 <span class="card-num">04 / Website</span>
                 <h3>site/</h3>
-                <p>The static site you are reading now. Plain HTML, CSS and JavaScript with no external requests, served from a separate Pages branch.</p>
+                <p>The static site you are reading now. Plain HTML, CSS and JavaScript with no frameworks, served from a separate Pages branch. The home and download pages use two outside services for live counts: Abacus for download button presses and the public GitHub API for release downloads.</p>
               </div>
             </div>
           </div>
@@ -211,7 +211,7 @@ cd pulse-studio
 cargo test
 cargo build --release --bin pulse-studio</pre>
             </div>
-            <p class="build-note">The app is written to <span class="inline-code">target/release/pulse-studio.exe</span>. For v0.1.0, <span class="inline-code">cargo test</span> ran 48 tests: 48 passed, 0 failed. To run the app headless as a local web server for browser testing, pass <span class="inline-code">--server-only --port 4188</span>.</p>
+            <p class="build-note">The app is written to <span class="inline-code">target/release/pulse-studio.exe</span>. For v0.1.1, <span class="inline-code">cargo test</span> ran 48 tests: 48 passed, 0 failed. To run the app headless as a local web server for browser testing, pass <span class="inline-code">--server-only --port 4188</span>.</p>
           </article>
 
           <article class="build-card reveal" style="--delay:90ms">
@@ -249,9 +249,10 @@ bash scripts/build-setup.sh
             <p>Pulse Studio keeps everything in one visible data folder. The default is <span class="inline-code">%USERPROFILE%\Videos\Pulse Studio</span>. Set <span class="inline-code">PULSE_DATA_DIR</span> to put it somewhere else; the older <span class="inline-code">CUTFLOW_DATA_DIR</span> variable still works.</p>
             <ul class="check-list spaced">
               <li>The local server binds to <span class="inline-code">127.0.0.1</span> only and uses an ephemeral port.</li>
-              <li>No telemetry, no analytics, no account system and no cloud sync.</li>
+              <li>The app has no telemetry, analytics, account system or cloud sync.</li>
               <li>ONNX models and runtime are bundled; AI tools never call an external API.</li>
               <li>The editor opens no external fonts, scripts or stylesheets.</li>
+              <li>The website's download counters contact Abacus and the public GitHub API. The app does not.</li>
             </ul>
           </div>
           <div class="reveal" style="--delay:80ms">
@@ -325,7 +326,7 @@ bash scripts/build-setup.sh
             <span>Pulse <em>Studio</em></span>
           </a>
           <p>A fast, local video editor for Windows. Real-time preview, deep controls and no cloud lock-in.</p>
-          <div class="footer-tags"><span>v0.1.0</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
+          <div class="footer-tags"><span>v0.1.1</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
         </div>
         <div class="footer-col">
           <h3>Product</h3>

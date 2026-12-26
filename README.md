@@ -2,25 +2,25 @@
 
 Pulse Studio is a fast, local video editor for Windows. It pairs a native Rust service with a real-time Canvas 2D editor inside a WebView window. Edit on a multi-track timeline, stack effects, shape motion with Bezier keyframes, grade with 18 color controls, use on-device AI helpers, and export MP4 up to 4K with local FFmpeg.
 
-[Website](https://chaos157.github.io/pulse-studio/) · [Download v0.1.0](https://github.com/chaos157/pulse-studio/releases/tag/v0.1.0) · [Features](https://chaos157.github.io/pulse-studio/features.html) · [Source guide](https://chaos157.github.io/pulse-studio/source.html) · [Additional information](https://chaos157.github.io/pulse-studio/info.html)
+[Website](https://chaos157.github.io/pulse-studio/) · [Download v0.1.1](https://github.com/chaos157/pulse-studio/releases/tag/v0.1.1) · [Features](https://chaos157.github.io/pulse-studio/features.html) · [Source guide](https://chaos157.github.io/pulse-studio/source.html) · [Additional information](https://chaos157.github.io/pulse-studio/info.html)
 
 ![Pulse Studio editor showing a forest preview, multi-track timeline and keyframe lanes](site/assets/screenshots/editor.jpg)
 
 ## Download
 
-Version **0.1.0** is available for 64-bit Windows 10 and Windows 11. Both builds are free, include FFmpeg and FFprobe, and work offline.
+Version **Beta 0.1.1** is available for 64-bit Windows 10 and Windows 11. The installer is free, includes FFmpeg and FFprobe, and works offline. This beta update adds an always-on main-track magnet, a steadier preview while scrubbing, resizable and feathered masks (premade shapes or a pen tool) and 16 more Sapphire- and After Effects-style effects.
 
 | Build | File | Size | Notes |
 | --- | --- | --- | --- |
-| Installer (recommended) | [`Pulse-Studio-Setup.exe`](https://github.com/chaos157/pulse-studio/releases/download/v0.1.0/Pulse-Studio-Setup.exe) | 223 MB | Per-user install, optional Desktop and Start menu shortcuts, entry in Windows Settings › Apps, uninstaller. |
-| Portable | [`Pulse-Studio-Portable.exe`](https://github.com/chaos157/pulse-studio/releases/download/v0.1.0/Pulse-Studio-Portable.exe) | 221 MB | One EXE. No installer, no shortcuts, no registry entry. |
+| Installer | [`Pulse-Studio-Setup.exe`](https://github.com/chaos157/pulse-studio/releases/download/v0.1.1/Pulse-Studio-Setup.exe) | 223 MB | Per-user install, optional Desktop and Start menu shortcuts, entry in Windows Settings › Apps, uninstaller. |
 
 SHA-256 checksums, setup steps, requirements and verification commands are on the [download page](https://chaos157.github.io/pulse-studio/download.html).
 
 ## What is inside
 
-- **Timeline** — six core tracks (Text, Adjustment, Overlays, Main Video, Audio 1, Audio 2), split, trim, snap, freeze frames, copy/paste, link/group, compound clips, 3D camera, time remap, auto beat marks, scene cuts and a launcher with 10 recent projects.
-- **Effects and transitions** — 255 effects in 14 families and 56 transitions in 7 families, all original implementations with live preview cards, settings tabs and shareable presets.
+- **Timeline** — six core tracks (Text, Adjustment, Overlays, Main Video, Audio 1, Audio 2), an always-on main-track magnet that keeps the main video packed with no gaps (drag sideways to reorder, trim to ripple, add or delete to close gaps), split, trim, snap, freeze frames, copy/paste, link/group, compound clips, 3D camera, time remap, auto beat marks, scene cuts and a launcher with 10 recent projects.
+- **Masks** — premade shapes (rectangle, rounded, ellipse, triangle, diamond, star, heart, hexagon) or a click-to-draw pen outline. Masks are resizable and rotatable with on-preview handles, and have feather, invert, position, size and rotation controls. They apply to the live preview and to exports.
+- **Effects and transitions** — 271 effects in 14 families and 56 transitions in 7 families, all original implementations with live preview cards, settings tabs and shareable presets. The Sapphire Inspired (43) and AE Classics (69) packs were expanded in Beta 0.1.1.
 - **Motion** — 77 animations (16 In, 12 Out, 12 Loop, 10 Combo, 27 Text), keyframes on properties, effect parameters and color, a draggable Bezier graph editor, 12 built-in curves and a custom curve library.
 - **Color and audio** — 18 grading controls in four groups, adjustment layers, volume and keyframes for audio and video clips, fades, waveforms, beat detection and five built-in themes with custom theme import/export.
 - **Local AI tools** — U²-Netp background removal, YuNet Face Tracker Studio, AI Auto Center, Scene Cutter and stereo Voice Tools. Models and ONNX Runtime Web are bundled; nothing is uploaded.
@@ -30,13 +30,15 @@ SHA-256 checksums, setup steps, requirements and verification commands are on th
 
 The public website lives in [`site/`](site/) and is served with GitHub Pages at <https://chaos157.github.io/pulse-studio/>.
 
-- `index.html` — homepage with hero, live counts, a pinned scroll-driven feature story and a six-category explorer.
+- `index.html` — homepage with the hero, a live download-button counter, a pinned scroll-driven feature story, a six-category explorer and a "before you download" facts section.
 - `features.html` — complete feature reference grouped by category with real app screenshots.
-- `download.html` — installer and portable downloads, hashes, steps, requirements, verification and download FAQ.
+- `download.html` — the Windows installer download, live site and GitHub download totals, hashes, steps, requirements, verification and download FAQ.
 - `source.html` — architecture, repository map, build instructions, data layout and engineering notes.
 - `info.html` — privacy, FAQ, known limitations, credits and licenses.
 
-The site uses plain HTML, CSS and JavaScript with no external requests. To preview it locally, serve the `site/` folder from any static server:
+The site uses plain HTML, CSS and JavaScript with no frameworks or CDNs. It makes two kinds of outside request for live counts: the [Abacus](https://abacus.jasoncameron.dev) counter API (read the total on pages that show it, and add 1 when a direct download button is pressed; key `chaos157.github.io/pulse-studio-downloads`) and the public GitHub release API (download totals on the download page, cached in the browser for 10 minutes). The site sets no cookies and has no ads or analytics. Counts are best-effort public snapshots, not unique downloads. The desktop app itself has no telemetry.
+
+To preview the site locally, serve the `site/` folder from any static server (the counters need internet access):
 
 ```bash
 # Example: Python is optional; any static file server works.
@@ -44,7 +46,7 @@ python -m http.server 4190 --directory site --bind 127.0.0.1
 # Then open http://127.0.0.1:4190/
 ```
 
-The scroll story falls back to readable stacked cards on screens below 961 px and when `prefers-reduced-motion` is enabled. A toggle in the header switches between the light and dark themes; the choice is saved in the browser, and the first visit follows the system setting.
+The site uses a warm paper-and-ember visual style with gradient accents and a pinned scroll-driven story on desktop. A toggle in the header switches between the light and dark themes; the choice is saved in the browser, and the first visit follows the system setting.
 
 ## Build from source
 
@@ -79,14 +81,14 @@ bash scripts/build-setup.sh
 
 Outputs are written to `target/release/`: `pulse-studio.exe`, `pulse-studio-uninstall.exe` and `pulse-studio-setup.exe`. Copy the setup EXE to `dist/Pulse-Studio-Setup.exe` for a release upload.
 
-Rust tests for v0.1.0: **48 passed, 0 failed** (`cargo test`).
+Rust tests for v0.1.1: **48 passed, 0 failed** (`cargo test`).
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
 | `src/` | Rust app: local Axum server, media indexing, beat and scene analysis, JSON libraries, FFmpeg export, embedded web assets. |
-| `web/` | Editor frontend: HTML, CSS, Canvas 2D renderer, 40 JavaScript modules, effects, timeline, inspector and local AI helpers. |
+| `web/` | Editor frontend: HTML, CSS, Canvas 2D renderer, 42 JavaScript modules, effects, timeline, inspector and local AI helpers. |
 | `installer/` | Per-user setup wizard and uninstaller. |
 | `assets/` | App icon, stock images, demo media and (locally) the bundled FFmpeg tools. |
 | `scripts/` | `build-setup.sh` and `make_demo_media.sh`. |
@@ -100,7 +102,7 @@ Rust tests for v0.1.0: **48 passed, 0 failed** (`cargo test`).
 - Projects, presets, graph curves, shortcuts and settings are plain JSON. Finished exports go to `exports/` by default.
 - AI models and ONNX Runtime Web are bundled locally; no API keys or uploads are used.
 
-## Known limits in 0.1.0
+## Known limits in Beta 0.1.1
 
 - AI Background Remover is preview-first; its matte is not applied to MP4 export yet. Use Chroma Key for export.
 - AI Voice Tools use classic stereo centre/side separation, not a neural speech model.

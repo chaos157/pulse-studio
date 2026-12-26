@@ -4,6 +4,7 @@
 import { $, clamp, round, on } from './util.js';
 import { state, getClip, getClipTrack, clipLocalTime, setPathValue, beginGesture, endGesture } from './state.js';
 import { evalPath, PROP_DEFS } from './renderer.js';
+import { isMaskEditing } from './mask-editor.js';
 
 let stageEl = null;
 let layerEl = null;
@@ -20,6 +21,7 @@ function currentClip() {
   const t = state.playhead;
   if (t < clip.start - 0.001 || t > clip.start + clip.duration + 0.001) return null;
   if (document.body.classList.contains('ft-active')) return null;
+  if (isMaskEditing()) return null;
   if (document.querySelector('.modal-backdrop')) return null;
   const launcher = $('#launcher-root');
   if (launcher && !launcher.classList.contains('hidden')) return null;

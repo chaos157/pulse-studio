@@ -2,6 +2,7 @@
 // keyframes, effects, presets and autosave.
 import { uid, deepClone, clamp, round, emit, api, toast } from './util.js';
 import { effectById, defaultParams } from './effects.js';
+import { normalizeMask } from './masks.js';
 import { transitionById, defaultTransitionParams } from './transitions.js';
 import { animationById, EASES } from './animations.js';
 import { DEFAULT_COLOR, getBasePath, setBasePath, evalPath, evalTimeRemapAt, PROP_DEFS } from './renderer.js';
@@ -117,6 +118,7 @@ export function makeClip(kind, opts = {}) {
     props: { ...defaultProps(kind), ...(opts.props || {}) },
     color: { ...deepClone(DEFAULT_COLOR), ...(opts.color || {}) },
     effects: opts.effects ? deepClone(opts.effects) : [],
+    mask: opts.mask ? normalizeMask(opts.mask) : null,
     keyframes: opts.keyframes ? deepClone(opts.keyframes) : {},
     animations: opts.animations ? deepClone(opts.animations) : [],
     transitionOut: opts.transitionOut ? deepClone(opts.transitionOut) : null,
@@ -145,7 +147,8 @@ export function emptyProject(name = 'Untitled Project', opts = {}) {
     fps,
     aspect: opts.aspect || '16:9',
     background: /^#[0-9a-f]{6}$/i.test(opts.background || '') ? opts.background : '#07090d',
-    mainMagnet: !!opts.mainMagnet,
+    // The main track is always magnetic: clips are packed with no gaps.
+    mainMagnet: true,
     tracks: TRACK_LAYOUT.map((t) => ({ ...t, hidden: false, locked: false, muted: false, clips: [] })),
     markers: [],
   };
@@ -290,7 +293,7 @@ export function normalizeProject(project) {
   merged.height = Number(merged.height) || 1080;
   merged.fps = Number(merged.fps) || 30;
   merged.aspect = merged.aspect || '16:9';
-  merged.mainMagnet = !!merged.mainMagnet;
+  merged.mainMagnet = true;
   merged.markers = Array.isArray(merged.markers) ? merged.markers : [];
   // Preserve stored track order, including custom tracks created by dragging
   // clips up or down. Standard tracks keep their fixed ids and names.
@@ -318,15 +321,16 @@ export function normalizeProject(project) {
     nextTracks.push(normalizeTrack({}, layout));
   }
   merged.tracks = nextTracks;
-  if (merged.mainMagnet) {
-    const main = merged.tracks.find((t) => t.kind === 'main');
-    if (main) {
-      let cursor = 0;
-      for (const c of main.clips.slice().sort((a, b) => a.start - b.start)) {
-        c.start = round(cursor, 4);
-        cursor += c.duration;
-      }
+  // Main track magnet: always pack the main track from 0 with no gaps, even
+  // for projects saved before the magnet was always on.
+  const main = merged.tracks.find((t) => t.kind === 'main');
+  if (main) {
+    let cursor = 0;
+    for (const c of main.clips.slice().sort((a, b) => a.start - b.start)) {
+      c.start = round(cursor, 4);
+      cursor += c.duration;
     }
+    main.clips.sort((a, b) => a.start - b.start);
   }
   return merged;
 }
@@ -342,6 +346,7 @@ function normalizeClip(c, trackKind) {
     clip.keyframes[path] = arr.map((k) => ({ id: k.id || uid('kf'), t: Number(k.t) || 0, value: Number(k.value) || 0, points: Array.isArray(k.points) && k.points.length === 4 ? k.points : EASE_IN_OUT.points.slice(), easeName: k.easeName || 'Ease In Out', ...(k.animId ? { animId: k.animId } : {}) })).sort((a, b) => a.t - b.t);
   }
   clip.effects = Array.isArray(clip.effects) ? clip.effects.map((fx) => ({ id: fx.id || uid('fx'), effectId: fx.effectId, enabled: fx.enabled !== false, params: { ...(effectById(fx.effectId) ? defaultParams(effectById(fx.effectId)) : {}), ...(fx.params || {}) } })) : [];
+  clip.mask = c.mask && typeof c.mask === 'object' ? normalizeMask(c.mask) : null;
   clip.animations = Array.isArray(clip.animations) ? clip.animations : [];
   clip.audioDetached = !!clip.audioDetached;
   clip.showWaveform = !!clip.showWaveform;
@@ -457,7 +462,7 @@ function pushHistory() {
 
 export function afterMutate(reason = 'edit', detail = {}) {
   if (state.settings && state.settings.deleteUnusedTracks) removeUnusedTracksRaw();
-  if (state.project && state.project.mainMagnet && !detail.live) packMainTrackRaw();
+  if (state.project && !detail.live) packMainTrackRaw();
   if (state.project) {
     state.selectedClipIds = (state.selectedClipIds || []).filter((id) => getClip(id));
     if (state.selectedClipId && !getClip(state.selectedClipId)) {
@@ -746,6 +751,26 @@ function targetTrackForAsset(asset, preferKind) {
   return trackByKind('main');
 }
 
+/**
+ * Where a clip joins the magnetic main track: the nearest join (0, every clip
+ * boundary, and the end) to `desiredStart`. Returns the join index and its time.
+ */
+function mainInsertSlot(track, desiredStart) {
+  const sorted = track.clips.slice().sort((a, b) => a.start - b.start);
+  if (!sorted.length) return { index: 0, start: 0 };
+  const t = Math.max(0, Number(desiredStart) || 0);
+  let cursor = 0;
+  let best = null;
+  for (let i = 0; i < sorted.length; i++) {
+    const d = Math.abs(cursor - t);
+    if (!best || d < best.d) best = { d, index: i, start: cursor };
+    cursor += sorted[i].duration;
+  }
+  const dEnd = Math.abs(cursor - t);
+  if (!best || dEnd <= best.d) best = { d: dEnd, index: sorted.length, start: cursor };
+  return best;
+}
+
 export function addAssetToTimeline(assetId, opts = {}) {
   const asset = getAsset(assetId);
   if (!asset) { toast('Media asset not found.', 'error'); return null; }
@@ -755,11 +780,23 @@ export function addAssetToTimeline(assetId, opts = {}) {
   if (!track) return null;
   const dur = asset.kind === 'image' ? (opts.duration || 4) : Math.max(0.5, Math.min(asset.duration || 5, opts.duration || asset.duration || 5));
   const desired = opts.start ?? state.playhead;
-  let start = round(opts.forceStart ? Math.max(0, desired) : findFreeStart(track, desired, dur), 3);
+  // On the magnetic main track a new clip joins the chain at the nearest join
+  // (or at the end); it never lands on top of another clip or leaves a gap.
+  const mainJoin = track.kind === 'main' && !opts.forceStart;
+  const start = mainJoin ? round(mainInsertSlot(track, desired).start, 3) : round(opts.forceStart ? Math.max(0, desired) : findFreeStart(track, desired, dur), 3);
   const clip = makeClip(asset.kind, {
     assetId: asset.id, name: asset.name.replace(/\.[a-z0-9]+$/i, ''), start, duration: round(dur, 3), inPoint: 0,
   });
-  commit('Add clip', () => { track.clips.push(clip); track.clips.sort((a, b) => a.start - b.start); });
+  commit('Add clip', () => {
+    if (mainJoin) {
+      const sorted = track.clips.slice().sort((a, b) => a.start - b.start);
+      sorted.splice(mainInsertSlot(track, desired).index, 0, clip);
+      track.clips = sorted;
+    } else {
+      track.clips.push(clip);
+      track.clips.sort((a, b) => a.start - b.start);
+    }
+  });
   selectClip(clip.id);
   setPlayhead(start);
   return clip;
@@ -1382,25 +1419,19 @@ function originalKind(clip) {
 
 /* ---------------- Link / Group / Compound / Solid / Magnet ---------------- */
 
-function packMainTrackRaw() {
+/**
+ * Main track magnet: pack the main track from time 0 so every clip touches the
+ * previous one. `excludeId` leaves one clip out (used while it is dragged).
+ */
+export function packMainTrackRaw(excludeId = null) {
   const main = state.project && state.project.tracks.find((t) => t.kind === 'main');
   if (!main) return;
   let cursor = 0;
-  for (const c of main.clips.slice().sort((a, b) => a.start - b.start)) {
+  for (const c of main.clips.filter((c) => c.id !== excludeId).sort((a, b) => a.start - b.start)) {
     c.start = round(cursor, 4);
     cursor += c.duration;
   }
-}
-
-export function toggleMainMagnet() {
-  if (!state.project) return false;
-  const next = !state.project.mainMagnet;
-  commit(next ? 'Turn on main track magnet' : 'Turn off main track magnet', () => {
-    state.project.mainMagnet = next;
-    if (next) packMainTrackRaw();
-  });
-  toast(next ? 'Main track magnet on — clips follow each other without gaps (preview holds gaps with the last main frame; MP4 export does not)' : 'Main track magnet off', 'info', 3000);
-  return next;
+  main.clips.sort((a, b) => a.start - b.start);
 }
 
 /** All clips that move together with `clipId` (links and groups). */
@@ -1812,7 +1843,9 @@ export function moveClipToTrack(clipId, opts = {}) {
     if (target.id === srcTrack.id) { clip.start = start; return { ok: true, trackId: target.id, created: false }; }
     if (target.locked) return { ok: false, error: 'locked' };
     if (!trackAcceptsClip(target, clip)) return { ok: false, error: 'incompatible' };
-    if (!trackRangeFree(target, start, clip.duration, clip.id)) return { ok: false, error: 'collision' };
+    // The main track never refuses a clip for its position: it is inserted at
+    // the drop time and the track packs gaplessly.
+    if (target.kind !== 'main' && !trackRangeFree(target, start, clip.duration, clip.id)) return { ok: false, error: 'collision' };
     const wasCustom = !isStandardTrackId(srcTrack.id);
     srcTrack.clips.splice(index, 1);
     if (wasCustom && srcTrack.clips.length === 0) state.project.tracks = state.project.tracks.filter((t) => t !== srcTrack);

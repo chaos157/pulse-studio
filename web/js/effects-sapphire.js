@@ -1,7 +1,7 @@
 // Sapphire-inspired effect pack. These are original, lightweight real-time
 // approximations built for Pulse Studio's canvas engine — they are not
 // GenArts / Boris FX Sapphire OFX plugins and do not load OFX binaries.
-import { P, n, clamp, lerp, copyOf, remap, sampleBilinear, getTmp, glowOverlay, hash } from './fx-core.js';
+import { P, n, clamp, lerp, copyOf, remap, sampleBilinear, getTmp, glowOverlay, hash, hash2, grayscaleArray, edgeMap, boxBlurGray } from './fx-core.js';
 
 const TAU = Math.PI * 2;
 const smooth = (v) => { const k = clamp(v, 0, 1); return k * k * (3 - 2 * k); };
@@ -892,4 +892,291 @@ export const SAPPHIRE_EFFECTS = [
       });
     },
   },
+
+  /* ---------------- Extended Sapphire pack (Beta 0.1.1) ---------------- */
+  {
+    id: 's3-glowdarks', name: 'S_GlowDarks · Sapphire Inspired', cat: 'sapphire', previewOnly: true,
+    desc: 'Adds a soft coloured glow that grows out of the dark areas of the picture, with threshold, radius, hue and pulsing intensity.',
+    params: [
+      P('amount', 'Amount', 0, 100, 55, 1, '%'), P('threshold', 'Dark Threshold', 0, 100, 35, 1, '%'),
+      P('radius', 'Glow Radius', 1, 100, 40, 1, '%'), P('hue', 'Glow Hue', 0, 360, 200, 1, '°'),
+    ],
+    overlay: (ctx, w, h, p, t) => {
+      const amt = clamp(n(p, 'amount', 55) / 100, 0, 1);
+      if (amt <= 0.01) return;
+      const rad = clamp(n(p, 'radius', 40), 1, 100);
+      const thr = clamp(n(p, 'threshold', 35) / 100, 0, 1);
+      const hue = ((n(p, 'hue', 200) / 360) % 1 + 1) % 1;
+      const pulse = 1 + 0.07 * Math.sin(t * 1.4);
+      const k = w / 640;
+      const tmp = getTmp(w, h, 2);
+      const tc = tmp.getContext('2d');
+      tc.save();
+      tc.filter = `invert(1) brightness(${(1.02 - thr * 0.35).toFixed(3)}) contrast(${(1.05 + thr * 0.85).toFixed(3)}) blur(${Math.max(0.4, rad * k * 0.4).toFixed(2)}px)`;
+      tc.drawImage(ctx.canvas, 0, 0, w, h);
+      tc.restore();
+      const [rr, gg, bb] = hsv(hue, 0.62, 1).map((v) => Math.round(v));
+      tc.save();
+      tc.globalCompositeOperation = 'multiply';
+      tc.fillStyle = `rgb(${rr},${gg},${bb})`;
+      tc.fillRect(0, 0, w, h);
+      tc.restore();
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = clamp(amt * 0.8 * pulse, 0, 1);
+      ctx.filter = 'none';
+      ctx.drawImage(tmp, 0, 0, w, h);
+      ctx.restore();
+    },
+  },
+  {
+    id: 's3-blurchannels', name: 'S_BlurChannels · Sapphire Inspired', cat: 'sapphire', previewOnly: true,
+    desc: 'Blurs the red, green and blue channels separately along one direction, creating chromatic streaks and colour fringes.',
+    params: [
+      P('red', 'Red Blur', 0, 100, 20, 1, '%'), P('green', 'Green Blur', 0, 100, 0, 1, '%'),
+      P('blue', 'Blue Blur', 0, 100, 35, 1, '%'), P('angle', 'Direction', 0, 360, 25, 1, '°'),
+    ],
+    post: (data, p, t, w, h) => {
+      const amps = [clamp(n(p, 'red', 20), 0, 100) / 100, clamp(n(p, 'green', 0), 0, 100) / 100, clamp(n(p, 'blue', 35), 0, 100) / 100];
+      if (!(amps[0] > 0.005 || amps[1] > 0.005 || amps[2] > 0.005)) return;
+      const angle = (n(p, 'angle', 25) * Math.PI) / 180;
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      const maxLen = Math.max(w, h) * 0.085;
+      const src = copyOf(data);
+      for (let c = 0; c < 3; c++) {
+        const a = amps[c];
+        if (a <= 0.005) continue;
+        const len = a * maxLen;
+        const taps = Math.max(3, Math.round(4 + a * 9));
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4 + c;
+            let sum = 0;
+            for (let k = 0; k < taps; k++) {
+              const off = (k / (taps - 1) - 0.5) * len;
+              const fx = clamp(x + ca * off, 0, w - 1);
+              const fy = clamp(y + sa * off, 0, h - 1);
+              sum += src[((fy | 0) * w + (fx | 0)) * 4 + c];
+            }
+            data[i] = sum / taps;
+          }
+        }
+      }
+    },
+  },
+  {
+    id: 's3-sharpen', name: 'S_Sharpen · Sapphire Inspired', cat: 'sapphire', previewOnly: true,
+    desc: 'Unsharp sharpening with adjustable amount and radius. Crisps edges and fine detail without a blur filter.',
+    params: [
+      P('amount', 'Amount', 0, 100, 55, 1, '%'), P('radius', 'Radius', 1, 8, 2, 1, 'px'),
+    ],
+    post: (data, p, t, w, h) => {
+      const amt = clamp(n(p, 'amount', 55) / 100, 0, 1);
+      if (amt <= 0.004) return;
+      const r = clamp(Math.round(n(p, 'radius', 2)), 1, 8);
+      const k = amt * 1.9;
+      const src = copyOf(data);
+      for (let y = 0; y < h; y++) {
+        const yu = Math.max(0, y - r), yd = Math.min(h - 1, y + r);
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          if (src[i + 3] < 4) continue;
+          const xl = Math.max(0, x - r), xr = Math.min(w - 1, x + r);
+          const iL = (y * w + xl) * 4, iR = (y * w + xr) * 4, iU = (yu * w + x) * 4, iD = (yd * w + x) * 4;
+          for (let c = 0; c < 3; c++) {
+            const center = src[i + c];
+            const avg = (src[iL + c] + src[iR + c] + src[iU + c] + src[iD + c]) * 0.25;
+            data[i + c] = clamp(center + (center - avg) * k, 0, 255);
+          }
+        }
+      }
+    },
+  },
+  {
+    id: 's3-warpchroma', name: 'S_WarpChroma · Sapphire Inspired', cat: 'sapphire', previewOnly: true,
+    desc: 'Splits red and blue away from green along a rotating colour wheel, giving animated rainbow chromatic edges.',
+    params: [
+      P('amount', 'Amount', 0, 100, 40, 1, '%'), P('frequency', 'Frequency', 5, 100, 45, 1, '%'),
+      P('speed', 'Speed', 0, 100, 30, 1, '%'),
+    ],
+    post: (data, p, t, w, h) => {
+      const amt = clamp(n(p, 'amount', 40) / 100, 0, 1);
+      if (amt <= 0.005) return;
+      const freq = 1 + (clamp(n(p, 'frequency', 45), 5, 100) / 100) * 5;
+      const sp = (clamp(n(p, 'speed', 30), 0, 100) / 100) * 1.4;
+      const src = copyOf(data);
+      const cx = w / 2, cy = h / 2;
+      const maxOff = amt * Math.min(w, h) * 0.1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          if (data[i + 3] < 4) continue;
+          const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+          const ang = Math.atan2(dy, dx);
+          const waveR = Math.sin(ang * freq + t * sp * TAU);
+          const waveB = Math.sin(ang * freq * 1.37 - t * sp * TAU + 1.1);
+          const dr = (0.3 + waveR * 0.7) * maxOff;
+          const db = (0.3 + waveB * 0.7) * maxOff;
+          data[i] = sampleChan(src, w, h, x + Math.cos(ang) * dr, y + Math.sin(ang) * dr, 0);
+          data[i + 2] = sampleChan(src, w, h, x - Math.cos(ang) * db, y - Math.sin(ang) * db, 2);
+        }
+      }
+    },
+  },
+  {
+    id: 's3-grain', name: 'S_Grain · Sapphire Inspired', cat: 'sapphire', previewOnly: true,
+    desc: 'Animated film grain with grain size, mono-to-colour mix and separate strength in the shadows and highlights.',
+    params: [
+      P('amount', 'Amount', 0, 100, 35, 1, '%'), P('size', 'Grain Size', 1, 8, 2, 1, 'px'),
+      P('color', 'Colour Mix', 0, 100, 25, 1, '%'), P('shadows', 'Shadow Strength', 0, 100, 55, 1, '%'),
+      P('highlights', 'Highlight Strength', 0, 100, 30, 1, '%'),
+    ],
+    post: (data, p, t, w, h) => {
+      const amt = clamp(n(p, 'amount', 35) / 100, 0, 1);
+      if (amt <= 0.004) return;
+      const size = Math.max(1, Math.round(n(p, 'size', 2)));
+      const color = clamp(n(p, 'color', 25) / 100, 0, 1);
+      const sh = clamp(n(p, 'shadows', 55) / 100, 0, 1);
+      const hi = clamp(n(p, 'highlights', 30) / 100, 0, 1);
+      const frame = Math.floor(t * 24);
+      const strength = amt * 110;
+      for (let y = 0; y < h; y++) {
+        const by = Math.floor(y / size);
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          if (data[i + 3] < 4) continue;
+          const bx = Math.floor(x / size);
+          const l = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+          const wgt = sh * (1 - l) + hi * l;
+          if (wgt <= 0.004) continue;
+          const n1 = hash2(bx * 1.13 + frame * 0.71 + 3.3, by * 1.71 + frame * 0.29 + 7.9) - 0.5;
+          const n2 = hash2(bx * 2.31 + frame * 0.37 + 11.1, by * 1.17 + frame * 0.53 + 2.2) - 0.5;
+          const n3 = hash2(bx * 0.77 + frame * 0.91 + 5.5, by * 2.03 + frame * 0.13 + 4.4) - 0.5;
+          const g = n1 * strength * wgt;
+          const cAmp = strength * wgt * color * 0.55;
+          data[i] = clamp(data[i] + g + (n2 - n1) * cAmp, 0, 255);
+          data[i + 1] = clamp(data[i + 1] + g + (n3 - n2) * cAmp, 0, 255);
+          data[i + 2] = clamp(data[i + 2] + g + (n1 - n3) * cAmp, 0, 255);
+        }
+      }
+    },
+  },
+  {
+    id: 's3-rays', name: 'S_Rays · Sapphire Inspired', cat: 'sapphire', previewOnly: true,
+    desc: 'Radial light rays that fan out from bright areas around a movable centre, with ray count, length and drift controls.',
+    params: [
+      P('amount', 'Amount', 0, 100, 55, 1, '%'), P('length', 'Ray Length', 5, 100, 45, 1, '%'),
+      P('rays', 'Ray Count', 3, 32, 12, 1, ''), P('speed', 'Drift Speed', 0, 100, 20, 1, '%'),
+      P('centerX', 'Center X', 0, 100, 50, 1, '%'), P('centerY', 'Center Y', 0, 100, 50, 1, '%'),
+    ],
+    overlay: (ctx, w, h, p, t) => {
+      const amt = clamp(n(p, 'amount', 55) / 100, 0, 1);
+      if (amt <= 0.01) return;
+      const cx = (clamp(n(p, 'centerX', 50), 0, 100) / 100) * w;
+      const cy = (clamp(n(p, 'centerY', 50), 0, 100) / 100) * h;
+      const len = clamp(n(p, 'length', 45), 5, 100) / 100 * 0.42;
+      const rays = Math.max(3, Math.round(clamp(n(p, 'rays', 12), 3, 32)));
+      const spin = t * (clamp(n(p, 'speed', 20), 0, 100) / 100) * 0.8;
+      const snap = getTmp(w, h, 1);
+      snap.getContext('2d').drawImage(ctx.canvas, 0, 0, w, h);
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.filter = 'none';
+      for (let i = 0; i < rays; i++) {
+        const k = (i + 0.5) / rays;
+        const zoom = 1 + len * k;
+        const a = spin + Math.sin(k * 9 + t * 0.8) * 0.012;
+        ctx.globalAlpha = clamp((amt * 0.62) / rays * (1.3 - k * 0.7), 0, 1);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(a * k);
+        ctx.scale(zoom, zoom);
+        ctx.translate(-cx, -cy);
+        ctx.drawImage(snap, 0, 0, w, h);
+        ctx.restore();
+      }
+      ctx.restore();
+    },
+  },
+  {
+    id: 's3-cartoon', name: 'S_Cartoon · Sapphire Inspired', cat: 'sapphire', previewOnly: true,
+    desc: 'Comic-book look: flattens colours into posterized bands, boosts saturation and inks dark outlines around edges.',
+    params: [
+      P('levels', 'Colour Levels', 2, 12, 5, 1, ''), P('edge', 'Ink Outline', 0, 100, 55, 1, '%'),
+      P('smooth', 'Smoothing', 0, 100, 30, 1, '%'), P('saturation', 'Saturation', -100, 100, 30, 1, '%'),
+    ],
+    post: (data, p, t, w, h) => {
+      const levels = Math.max(2, Math.round(clamp(n(p, 'levels', 5), 2, 12)));
+      const edge = clamp(n(p, 'edge', 55) / 100, 0, 1);
+      const sm = clamp(n(p, 'smooth', 30) / 100, 0, 1);
+      const sat = 1 + (clamp(n(p, 'saturation', 30), -100, 100) / 100) * 0.8;
+      const gray = grayscaleArray(data, w, h);
+      let edges = null;
+      if (edge > 0.01) {
+        const g = sm > 0.02 ? boxBlurGray(gray, w, h, Math.max(1, Math.round(sm * 4))) : gray;
+        edges = edgeMap(g, w, h);
+      }
+      const step = 255 / (levels - 1);
+      const q = (v) => Math.round(clamp(v, 0, 255) / step) * step;
+      for (let y = 0, i = 0; y < h; y++) {
+        for (let x = 0; x < w; x++, i += 4) {
+          if (data[i + 3] < 4) continue;
+          let rr = data[i], gg = data[i + 1], bb = data[i + 2];
+          const l = 0.2126 * rr + 0.7152 * gg + 0.0722 * bb;
+          rr = q(l + (rr - l) * sat);
+          gg = q(l + (gg - l) * sat);
+          bb = q(l + (bb - l) * sat);
+          if (edges) {
+            const e = clamp(edges[y * w + x] / 110, 0, 1) * edge;
+            const k = 1 - e * 0.92;
+            rr *= k; gg *= k; bb *= k;
+          }
+          data[i] = rr; data[i + 1] = gg; data[i + 2] = bb;
+        }
+      }
+    },
+  },
+  {
+    id: 's3-vortex', name: 'S_Vortex · Sapphire Inspired', cat: 'sapphire', previewOnly: true,
+    desc: 'Twists and pinches the picture around a movable centre like a slow whirlpool, with swirl, pinch, radius and speed controls.',
+    params: [
+      P('swirl', 'Swirl', -100, 100, 55, 1, '%'), P('pinch', 'Pinch', -100, 100, 20, 1, '%'),
+      P('radius', 'Radius', 10, 100, 65, 1, '%'), P('speed', 'Speed', 0, 100, 25, 1, '%'),
+      P('centerX', 'Center X', 0, 100, 50, 1, '%'), P('centerY', 'Center Y', 0, 100, 50, 1, '%'),
+    ],
+    post: (data, p, t, w, h) => {
+      const swirl = clamp(n(p, 'swirl', 55), -100, 100) / 100;
+      const pinch = clamp(n(p, 'pinch', 20), -100, 100) / 100;
+      const radius = clamp(n(p, 'radius', 65), 10, 100) / 100 * 0.95;
+      const rot = Math.sin(t * (clamp(n(p, 'speed', 25), 0, 100) / 100) * 0.9) * swirl * 1.8;
+      if (Math.abs(rot) < 0.002 && Math.abs(pinch) < 0.002) return;
+      const cx = (clamp(n(p, 'centerX', 50), 0, 100) / 100) * w, cy = (clamp(n(p, 'centerY', 50), 0, 100) / 100) * h;
+      const half = Math.min(w, h) / 2;
+      remap(data, w, h, (x, y, nx, ny, out) => {
+        const dx = (x + 0.5 - cx) / half, dy = (y + 0.5 - cy) / half;
+        const r = Math.hypot(dx, dy);
+        const k = clamp(1 - r / radius, 0, 1);
+        if (k <= 0) { out[0] = x; out[1] = y; return; }
+        const a = rot * k * k;
+        const sc = 1 + pinch * k * 0.45;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const sx = (dx * ca - dy * sa) / sc, sy = (dx * sa + dy * ca) / sc;
+        out[0] = cx + sx * half - 0.5;
+        out[1] = cy + sy * half - 0.5;
+      });
+    },
+  },
 ];
+
+/** Bilinear sample of one colour channel (0 = R, 1 = G, 2 = B). */
+function sampleChan(src, w, h, fx, fy, c) {
+  fx = clamp(fx, 0, w - 1);
+  fy = clamp(fy, 0, h - 1);
+  const x0 = fx | 0, y0 = fy | 0;
+  const x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1);
+  const tx = fx - x0, ty = fy - y0;
+  const i00 = (y0 * w + x0) * 4 + c, i10 = (y0 * w + x1) * 4 + c, i01 = (y1 * w + x0) * 4 + c, i11 = (y1 * w + x1) * 4 + c;
+  const top = src[i00] + (src[i10] - src[i00]) * tx;
+  const bot = src[i01] + (src[i11] - src[i01]) * tx;
+  return top + (bot - top) * ty;
+}

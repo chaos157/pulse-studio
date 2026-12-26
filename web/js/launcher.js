@@ -293,7 +293,7 @@ function bindRoot() {
           <div class="launcher-title"><strong>Pulse <em>Studio</em></strong><span>Launch Center</span></div>
         </div>
         <div class="launcher-head-right">
-          <span class="launcher-version">${escapeHtml(state.version ? `v${state.version}` : '')}</span>
+          <span class="launcher-version">${escapeHtml(state.version ? `v${state.version} Beta` : '')}</span>
           <button type="button" class="btn btn-ghost btn-sm launcher-continue" id="launcher-continue">Continue to editor ${icon('chevronRight')}</button>
         </div>
       </header>
