@@ -33,11 +33,13 @@ The public website lives in [`site/`](site/) and is served with GitHub Pages at 
 
 - `index.html` — homepage with the hero, a live download-button counter, a pinned scroll-driven feature story, a six-category explorer and a "before you download" facts section.
 - `features.html` — complete feature reference grouped by category with real app screenshots.
-- `download.html` — the Windows installer download, live site and GitHub download totals, hashes, steps, requirements, verification and download FAQ.
+- `download.html` — the Windows installer download, live site and GitHub download totals, hashes, steps, requirements, verification, an older versions list and download FAQ.
+
+The download page keeps every earlier release in its **Older versions** section (`#older-versions`), newest first. When a new version is published, move the previous newest release to the top of that list with its installer and portable files, sizes and SHA-256 hashes, so all old versions stay downloadable.
 - `source.html` — architecture, repository map, build instructions, data layout and engineering notes.
 - `info.html` — privacy, FAQ, known limitations, credits and licenses.
 
-The site uses plain HTML, CSS and JavaScript with no frameworks or CDNs. It makes two kinds of outside request for live counts: the [Abacus](https://abacus.jasoncameron.dev) counter API (read the total on pages that show it, and add 1 when a direct download button is pressed; key `chaos157.github.io/pulse-studio-downloads`) and the public GitHub release API (download totals on the download page, cached in the browser for 10 minutes). The site sets no cookies and has no ads or analytics. Counts are best-effort public snapshots, not unique downloads. The desktop app itself has no telemetry.
+The site uses plain HTML, CSS and JavaScript with no frameworks or CDNs. It makes two kinds of outside request for live counts: the [Abacus](https://abacus.jasoncameron.dev) counter API (read the total on pages that show it, and add 1 when a direct download button is pressed; key `chaos157.github.io/pulse-studio-downloads`) and the public GitHub releases API (download totals summed across all releases on the download page, cached in the browser for 10 minutes). Both totals are kept across app versions: the counter key is fixed and the GitHub total is not tied to one release tag. The site sets no cookies and has no ads or analytics. Counts are best-effort public snapshots, not unique downloads. The desktop app itself has no telemetry.
 
 To preview the site locally, serve the `site/` folder from any static server (the counters need internet access):
 

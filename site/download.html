@@ -83,7 +83,7 @@
           <div class="fact-strip-item fact-strip-live live-tally" data-release-tally data-state="loading">
             <span class="fact-strip-label">GitHub downloads</span>
             <strong class="fact-strip-num tally-value" data-release-downloads>—</strong>
-            <span class="fact-strip-sub tally-value">All files on the v0.1.2 release</span>
+            <span class="fact-strip-sub tally-value">All releases so far</span>
             <span class="fact-strip-num fact-strip-num-text tally-loading">Loading…</span>
             <span class="fact-strip-sub tally-loading">Asking the GitHub API</span>
             <span class="fact-strip-num fact-strip-num-text tally-error">Unavailable</span>
@@ -127,6 +127,7 @@
                 Download installer <span class="btn-size">223 MB</span>
               </a>
               <p class="dl-alt">SHA-256 is above. <a href="https://github.com/chaos157/pulse-studio/releases/tag/v0.1.2" target="_blank" rel="noopener">View the release on GitHub</a>.</p>
+              <p class="dl-older"><a href="#older-versions">See older versions</a></p>
             </div>
           </article>
         </div>
@@ -291,10 +292,104 @@ Get-FileHash .\Pulse-Studio-Setup.exe -Algorithm SHA256</pre>
               <summary>How does the download counter work?</summary>
               <div class="faq-body">
                 <p>Each press on a direct download button adds one to a public counter run by <a href="https://abacus.jasoncameron.dev" target="_blank" rel="noopener">Abacus</a>, a free counting service. Loading a page only reads the current number. The result shows presses on this site's download buttons, not unique people or finished downloads.</p>
-                <p>The GitHub downloads figure comes from GitHub's public release API and counts file downloads from the v0.1.2 release, wherever the link was opened. Both numbers are snapshots and can include automated traffic or miss requests that fail. The Pulse Studio app itself has no telemetry.</p>
+                <p>The GitHub downloads figure comes from GitHub's public release API and counts file downloads across all releases, wherever the link was opened. Both totals carry over to each new version. Both numbers are snapshots and can include automated traffic or miss requests that fail. The Pulse Studio app itself has no telemetry.</p>
               </div>
             </details>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Older versions stay listed here, newest first. When a new version is published, move the
+         previous newest release to the top of this list and keep its files and hashes. -->
+    <section class="section" id="older-versions">
+      <div class="container">
+        <div class="section-head center reveal">
+          <p class="eyebrow"><span class="dot"></span>Older versions</p>
+          <h2 class="section-title sm">Previous beta releases.</h2>
+          <p class="section-lead">Every earlier version of Pulse Studio stays here and can still be downloaded. Pick the version you want, then check its SHA-256 hash before you run it.</p>
+        </div>
+        <div class="older-list">
+          <article class="older-card reveal" id="v0-1-1">
+            <div class="older-head">
+              <div>
+                <h3>Beta 0.1.1</h3>
+                <p class="older-meta">Released 26 December 2026 · Older version, replaced by Beta 0.1.2</p>
+              </div>
+              <a class="older-release" href="https://github.com/chaos157/pulse-studio/releases/tag/v0.1.1" target="_blank" rel="noopener">Release on GitHub</a>
+            </div>
+            <p class="older-note">Main-track magnet that closes gaps, steadier preview scrubbing, resizable masks with feather and 16 more effects.</p>
+            <div class="older-files">
+              <div class="older-file">
+                <div class="older-file-top"><strong>Installer</strong><span>Pulse-Studio-Setup.exe · 223 MB</span></div>
+                <div class="older-hash">
+                  <code id="sha-011-setup">f8b2bb66795178ca472a0d3c8576b3602bf8c9ed2865f5165ed3d80951c42915</code>
+                  <button class="copy-btn" type="button" data-copy-target="sha-011-setup" aria-label="Copy Beta 0.1.1 installer SHA-256 hash">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <a class="btn btn-outline btn-sm" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.1/Pulse-Studio-Setup.exe" data-download aria-label="Download Beta 0.1.1 installer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                  Download installer
+                </a>
+              </div>
+              <div class="older-file">
+                <div class="older-file-top"><strong>Portable</strong><span>Pulse-Studio-Portable.exe · 221 MB</span></div>
+                <div class="older-hash">
+                  <code id="sha-011-portable">7ca6f082007f2a586099399c80c403bc9442781263c6bba059bc59443420e0b0</code>
+                  <button class="copy-btn" type="button" data-copy-target="sha-011-portable" aria-label="Copy Beta 0.1.1 portable SHA-256 hash">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <a class="btn btn-outline btn-sm" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.1/Pulse-Studio-Portable.exe" data-download aria-label="Download Beta 0.1.1 portable">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                  Download portable
+                </a>
+              </div>
+            </div>
+          </article>
+          <article class="older-card reveal" id="v0-1-0">
+            <div class="older-head">
+              <div>
+                <h3>Beta 0.1.0</h3>
+                <p class="older-meta">Released 25 December 2026 · First public beta</p>
+              </div>
+              <a class="older-release" href="https://github.com/chaos157/pulse-studio/releases/tag/v0.1.0" target="_blank" rel="noopener">Release on GitHub</a>
+            </div>
+            <p class="older-note">First public release. Six-track timeline, 255 effects, 56 transitions, 77 animations, keyframes with a Bezier graph editor and local AI helpers.</p>
+            <div class="older-files">
+              <div class="older-file">
+                <div class="older-file-top"><strong>Installer</strong><span>Pulse-Studio-Setup.exe · 223 MB</span></div>
+                <div class="older-hash">
+                  <code id="sha-010-setup">8a8a27f5cdec1392f258ee2f74b13a76ee3585c4724057754428a4a98dd96488</code>
+                  <button class="copy-btn" type="button" data-copy-target="sha-010-setup" aria-label="Copy Beta 0.1.0 installer SHA-256 hash">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <a class="btn btn-outline btn-sm" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.0/Pulse-Studio-Setup.exe" data-download aria-label="Download Beta 0.1.0 installer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                  Download installer
+                </a>
+              </div>
+              <div class="older-file">
+                <div class="older-file-top"><strong>Portable</strong><span>Pulse-Studio-Portable.exe · 221 MB</span></div>
+                <div class="older-hash">
+                  <code id="sha-010-portable">ec4e08c303c116abb687f17496d77d8178dca31a9b9f78c121a7cca6b1a7fe93</code>
+                  <button class="copy-btn" type="button" data-copy-target="sha-010-portable" aria-label="Copy Beta 0.1.0 portable SHA-256 hash">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <a class="btn btn-outline btn-sm" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.0/Pulse-Studio-Portable.exe" data-download aria-label="Download Beta 0.1.0 portable">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                  Download portable
+                </a>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>

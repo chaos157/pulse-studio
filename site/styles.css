@@ -1379,6 +1379,30 @@ p { text-wrap: pretty; }
 .dl-actions .btn { width: 100%; }
 .dl-alt { margin: 0; color: var(--ink-faint); font-size: 0.78rem; line-height: 1.5; text-align: center; }
 .dl-alt a { color: var(--ink-soft); text-underline-offset: 3px; }
+.dl-older { margin: 2px 0 0; font-size: 0.86rem; line-height: 1.5; text-align: center; }
+.dl-older a { color: var(--ember-ink); font-weight: 650; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.dl-older a:hover { text-decoration-thickness: 2px; }
+
+.older-list { display: grid; gap: 18px; max-width: 920px; margin-inline: auto; }
+.older-card { padding: clamp(22px, 3vw, 30px); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.older-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 18px; }
+.older-head h3 { margin: 0 0 4px; font-size: 1.4rem; letter-spacing: -0.035em; line-height: 1.15; }
+.older-meta { margin: 0; color: var(--ink-soft); font-size: 0.8rem; line-height: 1.5; }
+.older-release { color: var(--ink-soft); font-size: 0.82rem; font-weight: 600; text-underline-offset: 3px; }
+.older-release:hover { color: var(--ink); }
+.older-note { margin: 12px 0 20px; color: var(--ink-soft); font-size: 0.93rem; line-height: 1.62; }
+.older-files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.older-file { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--fill-faint); }
+.older-file-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.older-file-top strong { color: var(--ink); font-size: 0.95rem; }
+.older-file-top span { color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.68rem; overflow-wrap: anywhere; }
+.older-hash { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 9px 8px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.older-hash code { flex: 1; min-width: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.65rem; line-height: 1.5; overflow-wrap: anywhere; }
+.older-file .btn { width: 100%; margin-top: auto; }
+@media (max-width: 680px) {
+  .older-files { grid-template-columns: 1fr; }
+  .older-head { flex-direction: column; align-items: flex-start; }
+}
 
 .choose-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .choose-card { padding: 26px 28px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }

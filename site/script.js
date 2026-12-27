@@ -398,20 +398,15 @@
 
   const COUNTER_API = 'https://abacus.jasoncameron.dev';
   const COUNTER_NAMESPACE = 'chaos157.github.io';
+  // One fixed key for all versions, so a new release keeps the same total.
   const COUNTER_KEY = 'pulse-studio-downloads';
   const COUNTER_READ_URL = COUNTER_API + '/get/' + COUNTER_NAMESPACE + '/' + COUNTER_KEY;
   const COUNTER_HIT_URL = COUNTER_API + '/hit/' + COUNTER_NAMESPACE + '/' + COUNTER_KEY;
   const DOWNLOAD_COUNT_CACHE = 'pulse-download-count';
 
-  function currentReleaseTag() {
-    const link = $('a[data-download]');
-    const href = link ? link.getAttribute('href') || '' : '';
-    const match = href.match(/\/releases\/download\/([^/]+)\//);
-    return match ? match[1] : 'v0.1.2';
-  }
-  const RELEASE_TAG = currentReleaseTag();
-  const RELEASE_STATS_URL = 'https://api.github.com/repos/chaos157/pulse-studio/releases/tags/' + RELEASE_TAG;
-  const RELEASE_STATS_CACHE = 'pulse-release-stats-' + RELEASE_TAG;
+  // Sum every release, not one tag, so the total keeps growing across versions.
+  const RELEASE_STATS_URL = 'https://api.github.com/repos/chaos157/pulse-studio/releases?per_page=100';
+  const RELEASE_STATS_CACHE = 'pulse-release-stats';
   const RELEASE_STATS_MAX_AGE = 10 * 60 * 1000;
 
   const downloadTallies = $$('[data-download-tally]');
@@ -582,10 +577,13 @@
       });
       if (!response.ok) throw new Error('Release read failed: ' + response.status);
       const data = await response.json();
-      if (!data || !Array.isArray(data.assets)) throw new Error('Unexpected release response');
-      const total = data.assets.reduce((sum, asset) => {
-        const value = asset && typeof asset.download_count === 'number' ? asset.download_count : 0;
-        return sum + Math.max(0, Math.floor(value));
+      if (!Array.isArray(data)) throw new Error('Unexpected release response');
+      const total = data.reduce((sum, release) => {
+        const assets = release && Array.isArray(release.assets) ? release.assets : [];
+        return sum + assets.reduce((assetSum, asset) => {
+          const value = asset && typeof asset.download_count === 'number' ? asset.download_count : 0;
+          return assetSum + Math.max(0, Math.floor(value));
+        }, 0);
       }, 0);
       paintReleaseTotal(total, false);
       try { localStorage.setItem(RELEASE_STATS_CACHE, JSON.stringify({ at: Date.now(), total: total })); } catch (err) {}
