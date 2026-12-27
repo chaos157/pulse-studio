@@ -89,7 +89,7 @@
           <article class="principle-card reveal" style="--delay:180ms">
             <span class="principle-icon">04</span>
             <h3>Honest about limits</h3>
-            <p>Version 0.1.1 is an early release. The preview-first effects and export approximations are listed openly below instead of hidden in fine print.</p>
+            <p>Version 0.1.2 is an early release. The preview-first effects and export approximations are listed openly below instead of hidden in fine print.</p>
           </article>
         </div>
       </div>
@@ -112,6 +112,12 @@
               <summary>What exactly is Pulse Studio?</summary>
               <div class="faq-body">
                 <p>Pulse Studio is a native Windows desktop video editor. A Rust service manages media, analysis, libraries and export; the editing interface is a Canvas 2D app inside a WebView window. It is designed for quick, capable edits on a local PC without a cloud subscription.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Is there a guide for new users?</summary>
+              <div class="faq-body">
+                <p>Yes. Click <strong>Guide</strong> in the top bar, choose <strong>New here? Take the guided tour</strong> on the launcher, or pick <strong>Beginner’s Guide</strong> from the project menu. The tour spotlights each part of the editor in turn, from the media pool to export, and you can open it again at any time.</p>
               </div>
             </details>
             <details>
@@ -151,14 +157,14 @@
             <details>
               <summary>Will background removal appear in my exported MP4?</summary>
               <div class="faq-body">
-                <p>Not in version 0.1.1. AI Background Remover is a preview feature and its matte is not applied during MP4 export. For an exported result, use the Chroma Key effect with a plain backdrop. The AI Face Tracker is different: it writes real position, rotation and scale keyframes that are used by preview and export.</p>
+                <p>Not in version 0.1.2. AI Background Remover is a preview feature and its matte is not applied during MP4 export. For an exported result, use the Chroma Key effect with a plain backdrop. The AI Face Tracker is different: it writes real position, rotation and scale keyframes that are used by preview and export.</p>
               </div>
             </details>
             <details>
               <summary>Is the export identical to the preview?</summary>
               <div class="faq-body">
                 <p>Not always, pixel for pixel. Pulse Studio uses two engines: a real-time Canvas 2D compositor for preview and an FFmpeg encode for the final file. Native filters and transforms use FFmpeg filter graphs. Clips that need browser rendering — text, compound clips, Motion Tile and many complex effects — are pre-rendered frame by frame in the browser engine before encoding.</p>
-                <p>Because the engines are separate, some complex effects can differ slightly from the live preview and can take longer to export. Exports are also limited to timelines under 60 minutes in version 0.1.1.</p>
+                <p>Because the engines are separate, some complex effects can differ slightly from the live preview and can take longer to export. Exports are also limited to timelines under 60 minutes in version 0.1.2.</p>
               </div>
             </details>
             <details>
@@ -176,7 +182,7 @@
             <details>
               <summary>Does it run on macOS, Linux or mobile?</summary>
               <div class="faq-body">
-                <p>No packaged builds exist for those platforms. Version 0.1.1 is a 64-bit Windows release. The source code is available, but the installer, shortcuts and bundled media tools are Windows-specific.</p>
+                <p>No packaged builds exist for those platforms. Version 0.1.2 is a 64-bit Windows release. The source code is available, but the installer, shortcuts and bundled media tools are Windows-specific.</p>
               </div>
             </details>
           </div>
@@ -188,7 +194,7 @@
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow"><span class="dot"></span>Known limitations</p>
-          <h2 class="section-title">What version 0.1.1 does not do yet.</h2>
+          <h2 class="section-title">What version 0.1.2 does not do yet.</h2>
           <p class="section-lead">This is an early public release. These are the real limits to know before you start a project you care about.</p>
         </div>
         <div class="limits-grid">
@@ -231,7 +237,7 @@
             <span class="limit-num">06</span>
             <div>
               <h3>Unsigned executable</h3>
-              <p>Version 0.1.1 has no commercial code-signing certificate, so SmartScreen may warn on first launch. Check the SHA-256 on the <a href="download.html#verify" style="color:var(--ember-ink);font-weight:600">download page</a> before running it.</p>
+              <p>Version 0.1.2 has no commercial code-signing certificate, so SmartScreen may warn on first launch. Check the SHA-256 on the <a href="download.html#verify" style="color:var(--ember-ink);font-weight:600">download page</a> before running it.</p>
             </div>
           </article>
           <article class="limit-card reveal" style="--delay:100ms">
@@ -319,7 +325,7 @@
             <span>Pulse <em>Studio</em></span>
           </a>
           <p>A fast, local video editor for Windows. Real-time preview, deep controls and no cloud lock-in.</p>
-          <div class="footer-tags"><span>v0.1.1</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
+          <div class="footer-tags"><span>v0.1.2</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
         </div>
         <div class="footer-col">
           <h3>Product</h3>
