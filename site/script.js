@@ -407,7 +407,7 @@
     const link = $('a[data-download]');
     const href = link ? link.getAttribute('href') || '' : '';
     const match = href.match(/\/releases\/download\/([^/]+)\//);
-    return match ? match[1] : 'v0.1.1';
+    return match ? match[1] : 'v0.1.2';
   }
   const RELEASE_TAG = currentReleaseTag();
   const RELEASE_STATS_URL = 'https://api.github.com/repos/chaos157/pulse-studio/releases/tags/' + RELEASE_TAG;

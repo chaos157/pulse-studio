@@ -2,23 +2,24 @@
 
 Pulse Studio is a fast, local video editor for Windows. It pairs a native Rust service with a real-time Canvas 2D editor inside a WebView window. Edit on a multi-track timeline, stack effects, shape motion with Bezier keyframes, grade with 18 color controls, use on-device AI helpers, and export MP4 up to 4K with local FFmpeg.
 
-[Website](https://chaos157.github.io/pulse-studio/) · [Download v0.1.1](https://github.com/chaos157/pulse-studio/releases/tag/v0.1.1) · [Features](https://chaos157.github.io/pulse-studio/features.html) · [Source guide](https://chaos157.github.io/pulse-studio/source.html) · [Additional information](https://chaos157.github.io/pulse-studio/info.html)
+[Website](https://chaos157.github.io/pulse-studio/) · [Download v0.1.2](https://github.com/chaos157/pulse-studio/releases/tag/v0.1.2) · [Features](https://chaos157.github.io/pulse-studio/features.html) · [Source guide](https://chaos157.github.io/pulse-studio/source.html) · [Additional information](https://chaos157.github.io/pulse-studio/info.html)
 
 ![Pulse Studio editor showing a forest preview, multi-track timeline and keyframe lanes](site/assets/screenshots/editor.jpg)
 
 ## Download
 
-Version **Beta 0.1.1** is available for 64-bit Windows 10 and Windows 11. The installer is free, includes FFmpeg and FFprobe, and works offline. This beta update adds an always-on main-track magnet, a steadier preview while scrubbing, resizable and feathered masks (premade shapes or a pen tool) and 16 more Sapphire- and After Effects-style effects.
+Version **Beta 0.1.2** is available for 64-bit Windows 10 and Windows 11. The installer is free, includes FFmpeg and FFprobe, and works offline. This beta update adds a guided tour for new users that shows how the editor is laid out and how a video comes together: media, preview, timeline, clip settings, effects and export.
 
 | Build | File | Size | Notes |
 | --- | --- | --- | --- |
-| Installer | [`Pulse-Studio-Setup.exe`](https://github.com/chaos157/pulse-studio/releases/download/v0.1.1/Pulse-Studio-Setup.exe) | 223 MB | Per-user install, optional Desktop and Start menu shortcuts, entry in Windows Settings › Apps, uninstaller. |
+| Installer | [`Pulse-Studio-Setup.exe`](https://github.com/chaos157/pulse-studio/releases/download/v0.1.2/Pulse-Studio-Setup.exe) | 223 MB | Per-user install, optional Desktop and Start menu shortcuts, entry in Windows Settings › Apps, uninstaller. |
 
 SHA-256 checksums, setup steps, requirements and verification commands are on the [download page](https://chaos157.github.io/pulse-studio/download.html).
 
 ## What is inside
 
 - **Timeline** — six core tracks (Text, Adjustment, Overlays, Main Video, Audio 1, Audio 2), an always-on main-track magnet that keeps the main video packed with no gaps (drag sideways to reorder, trim to ripple, add or delete to close gaps), split, trim, snap, freeze frames, copy/paste, link/group, compound clips, 3D camera, time remap, auto beat marks, scene cuts and a launcher with 10 recent projects.
+- **Beginner's guide** — a guided tour built into the app. It spotlights each part of the editor in turn: the media pool, preview, timeline, clip settings, effects and export. Open it from the launcher, the Guide button in the top bar, or the project menu.
 - **Masks** — premade shapes (rectangle, rounded, ellipse, triangle, diamond, star, heart, hexagon) or a click-to-draw pen outline. Masks are resizable and rotatable with on-preview handles, and have feather, invert, position, size and rotation controls. They apply to the live preview and to exports.
 - **Effects and transitions** — 271 effects in 14 families and 56 transitions in 7 families, all original implementations with live preview cards, settings tabs and shareable presets. The Sapphire Inspired (43) and AE Classics (69) packs were expanded in Beta 0.1.1.
 - **Motion** — 77 animations (16 In, 12 Out, 12 Loop, 10 Combo, 27 Text), keyframes on properties, effect parameters and color, a draggable Bezier graph editor, 12 built-in curves and a custom curve library.
@@ -81,14 +82,14 @@ bash scripts/build-setup.sh
 
 Outputs are written to `target/release/`: `pulse-studio.exe`, `pulse-studio-uninstall.exe` and `pulse-studio-setup.exe`. Copy the setup EXE to `dist/Pulse-Studio-Setup.exe` for a release upload.
 
-Rust tests for v0.1.1: **48 passed, 0 failed** (`cargo test`).
+Rust tests for v0.1.2: **48 passed, 0 failed** (`cargo test`).
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
 | `src/` | Rust app: local Axum server, media indexing, beat and scene analysis, JSON libraries, FFmpeg export, embedded web assets. |
-| `web/` | Editor frontend: HTML, CSS, Canvas 2D renderer, 42 JavaScript modules, effects, timeline, inspector and local AI helpers. |
+| `web/` | Editor frontend: HTML, CSS, Canvas 2D renderer, 43 JavaScript modules, a beginner's guide, effects, timeline, inspector and local AI helpers. |
 | `installer/` | Per-user setup wizard and uninstaller. |
 | `assets/` | App icon, stock images, demo media and (locally) the bundled FFmpeg tools. |
 | `scripts/` | `build-setup.sh` and `make_demo_media.sh`. |
@@ -102,7 +103,7 @@ Rust tests for v0.1.1: **48 passed, 0 failed** (`cargo test`).
 - Projects, presets, graph curves, shortcuts and settings are plain JSON. Finished exports go to `exports/` by default.
 - AI models and ONNX Runtime Web are bundled locally; no API keys or uploads are used.
 
-## Known limits in Beta 0.1.1
+## Known limits in Beta 0.1.2
 
 - AI Background Remover is preview-first; its matte is not applied to MP4 export yet. Use Chroma Key for export.
 - AI Voice Tools use classic stereo centre/side separation, not a neural speech model.

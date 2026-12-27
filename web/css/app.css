@@ -3,6 +3,7 @@
 @import url('./timeline.css');
 @import url('./modals.css');
 @import url('./features.css');
+@import url('./guide.css');
 
 /* ---------------- Design tokens ---------------- */
 :root {

@@ -15,6 +15,7 @@ const CSS_FILES: &[(&str, &str)] = &[
     ("css/timeline.css", include_str!("../web/css/timeline.css")),
     ("css/modals.css", include_str!("../web/css/modals.css")),
     ("css/features.css", include_str!("../web/css/features.css")),
+    ("css/guide.css", include_str!("../web/css/guide.css")),
 ];
 
 const JS_FILES: &[(&str, &str)] = &[
@@ -22,6 +23,7 @@ const JS_FILES: &[(&str, &str)] = &[
     ("js/context-menu.js", include_str!("../web/js/context-menu.js")),
     ("js/theme.js", include_str!("../web/js/theme.js")),
     ("js/launcher.js", include_str!("../web/js/launcher.js")),
+    ("js/guide.js", include_str!("../web/js/guide.js")),
     ("js/fx-core.js", include_str!("../web/js/fx-core.js")),
     ("js/effects-color.js", include_str!("../web/js/effects-color.js")),
     ("js/effects-light.js", include_str!("../web/js/effects-light.js")),

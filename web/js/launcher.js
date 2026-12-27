@@ -5,6 +5,7 @@ import {
   state, ASPECTS, openProjectFile, createNewProject, refreshRecents, fileBaseName, listMediaFolders, cleanFolderName, setMediaFolder,
 } from './state.js';
 import { openModal, closeModal, isModalOpen } from './modals.js';
+import { openGuide } from './guide.js';
 
 let root = null;
 let visible = false;
@@ -322,6 +323,11 @@ function bindRoot() {
               <span class="launcher-action-text"><strong>Open Project</strong><span>Choose a <code>.cpjf</code> project file from disk</span></span>
               ${icon('chevronRight')}
             </button>
+            <button type="button" class="launcher-action" id="launcher-guide">
+              <span class="launcher-action-ic">${icon('guide')}</span>
+              <span class="launcher-action-text"><strong>New here? Take the guided tour</strong><span>See how the editor is laid out and how to make your first video</span></span>
+              ${icon('chevronRight')}
+            </button>
           </div>
           <div class="launcher-busy" aria-live="polite"></div>
           <div class="launcher-foot">
@@ -333,6 +339,7 @@ function bindRoot() {
   root.querySelector('#launcher-new').addEventListener('click', openNewProjectDialog);
   root.querySelector('#launcher-open').addEventListener('click', handleOpenProject);
   root.querySelector('#launcher-continue').addEventListener('click', hideLauncher);
+  root.querySelector('#launcher-guide').addEventListener('click', () => { hideLauncher(); openGuide(); });
   root.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 

@@ -12,6 +12,7 @@ import { initInspector } from './inspector.js';
 import { initTimeline } from './timeline.js';
 import { initPreviewGizmo } from './preview-gizmo.js';
 import { initMaskEditor } from './mask-editor.js';
+import { initGuide, openGuide } from './guide.js';
 import { initFaceTrack } from './face-track.js';
 import { initModals, openRenameProjectModal, openModal, closeModal } from './modals.js';
 import { initShortcuts, openShortcutsModal } from './shortcuts.js';
@@ -42,6 +43,7 @@ function initChromeIcons() {
   const redoBtn = $('#top-redo');
   if (redoBtn) { redoBtn.innerHTML = `${icon('redo')}<span class="top-btn-label">Redo</span>`; }
   setBtnContent($('#top-shortcuts'), 'keyboard', 'Shortcuts', 'Keyboard shortcuts & custom actions (F1)');
+  setBtnContent($('#top-guide'), 'guide', 'Guide', "Beginner's guide: how Pulse Studio works");
   setBtnContent($('#top-more'), 'more', '', 'Project menu');
   const exp = $('#top-export');
   if (exp) exp.innerHTML = `${icon('export')}<span>Export</span>`;
@@ -77,6 +79,7 @@ function initChromeIcons() {
     theme: ['palette', 'Appearance & Themes…'],
     settings: ['sliders', 'Editor Settings…'],
     folder: ['folder', 'Open Data Folder'],
+    guide: ['guide', 'Beginner’s Guide'],
     shortcuts: ['keyboard', 'Keyboard Shortcuts…'],
   };
   for (const btn of $$('#project-menu [data-menu]')) {
@@ -248,6 +251,7 @@ async function handleMenuAction(action) {
     case 'demo': loadDemoProject(); break;
     case 'export': openExportModal(); break;
     case 'folder': openDataFolder('data'); break;
+    case 'guide': openGuide(); break;
     case 'shortcuts': openShortcutsModal(); break;
     default: break;
   }
@@ -259,6 +263,7 @@ function bindShell() {
   onSafe('#top-undo', 'click', () => undo());
   onSafe('#top-redo', 'click', () => redo());
   onSafe('#top-shortcuts', 'click', () => openShortcutsModal());
+  onSafe('#top-guide', 'click', () => openGuide());
   onSafe('#top-export', 'click', () => openExportModal());
   onSafe('#project-name-btn', 'click', () => openRenameProjectModal());
   onSafe('#top-more', 'click', (e) => { e.stopPropagation(); toggleMenu(); });
@@ -331,6 +336,9 @@ async function start() {
   bindShell();
 
   // UI modules register their event listeners before data arrives.
+  // The guide goes first: its capture keydown listener must run before every
+  // other keydown listener so the editor stays quiet while the tour is open.
+  initGuide();
   initPreview();
   initPreviewGizmo();
   initMaskEditor();

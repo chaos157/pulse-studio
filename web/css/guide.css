@@ -1,0 +1,115 @@
+/* =====================================================================
+   Pulse Studio — beginner's guide (spotlight tour)
+   ===================================================================== */
+
+.guide-layer {
+  position: fixed; inset: 0; z-index: 720;
+  font-family: var(--font, 'Segoe UI', system-ui, sans-serif);
+  line-height: 1.4;
+}
+.guide-layer.hidden { display: none !important; }
+
+.guide-dim {
+  position: absolute; inset: 0; pointer-events: none;
+  background: rgba(4, 6, 10, 0.78);
+  opacity: 0; transition: opacity 0.2s ease;
+}
+.guide-dim.show { opacity: 1; }
+
+.guide-spot {
+  position: absolute; pointer-events: none; border-radius: 12px;
+  opacity: 0;
+  box-shadow:
+    0 0 0 2px rgba(var(--accent-rgb, 255, 84, 52), 0.95),
+    0 0 0 9999px rgba(4, 6, 10, 0.78),
+    0 0 34px 6px rgba(var(--accent-rgb, 255, 84, 52), 0.32);
+  transition:
+    left 0.28s var(--ease, ease), top 0.28s var(--ease, ease),
+    width 0.28s var(--ease, ease), height 0.28s var(--ease, ease),
+    opacity 0.18s ease;
+}
+.guide-spot.show { opacity: 1; }
+
+.guide-card {
+  position: absolute; left: 0; top: 0;
+  width: min(384px, calc(100vw - 24px));
+  max-height: calc(100vh - 20px); overflow-y: auto;
+  padding: 13px 16px 14px;
+  border-radius: 16px; border: 1px solid rgba(245, 241, 238, 0.16);
+  background: linear-gradient(180deg, #1a1b1f, #121316);
+  color: #f5f1ee;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.45);
+  user-select: text; outline: none;
+  opacity: 0; transform: translateY(6px) scale(0.985);
+  transition: opacity 0.18s ease, transform 0.2s var(--ease, ease);
+}
+.guide-layer.show .guide-card { opacity: 1; transform: none; }
+
+.guide-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 9px;
+}
+.guide-step-label {
+  font-size: 10.5px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent, #ff5434);
+}
+.guide-card .guide-close { width: 26px; height: 26px; color: #bab7b5; }
+.guide-card .guide-close:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); color: #f5f1ee; }
+.guide-card .guide-close .ic { width: 15px; height: 15px; }
+
+.guide-card-main { display: flex; align-items: flex-start; gap: 11px; }
+.guide-card-ic {
+  width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center;
+  border-radius: 10px;
+  background: rgba(var(--accent-rgb, 255, 84, 52), 0.14);
+  border: 1px solid rgba(var(--accent-rgb, 255, 84, 52), 0.3);
+  color: var(--accent, #ff5434);
+}
+.guide-card-ic .ic { width: 19px; height: 19px; }
+.guide-card-copy { min-width: 0; }
+.guide-title {
+  margin: 0; font-size: 16px; font-weight: 750; letter-spacing: -0.01em;
+  line-height: 1.25; color: #f5f1ee;
+}
+.guide-text { margin: 5px 0 0; font-size: 12.5px; line-height: 1.55; color: #cfccca; }
+
+.guide-tip {
+  display: flex; align-items: flex-start; gap: 7px;
+  margin: 11px 0 0; padding: 8px 10px;
+  border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 11.5px; line-height: 1.5; color: #aeabaa;
+}
+.guide-tip.hidden { display: none; }
+.guide-tip .ic { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; color: var(--accent, #ff5434); }
+
+.guide-card-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-top: 13px;
+}
+.guide-dots { display: flex; align-items: center; gap: 5px; }
+.guide-dot {
+  width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(245, 241, 238, 0.22); cursor: pointer;
+  transition: background 0.15s ease, width 0.2s ease;
+}
+.guide-dot.done { background: rgba(var(--accent-rgb, 255, 84, 52), 0.55); }
+.guide-dot.active { width: 18px; border-radius: 4px; background: var(--accent, #ff5434); }
+.guide-dot:hover { background: rgba(245, 241, 238, 0.5); }
+
+.guide-nav { display: flex; align-items: center; gap: 6px; }
+.guide-card .btn { font-family: inherit; font-weight: 650; }
+.guide-card .btn-ghost { background: transparent; border-color: transparent; color: #bab7b5; }
+.guide-card .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); border-color: rgba(245, 241, 238, 0.14); color: #f5f1ee; }
+.guide-card .btn-primary {
+  background: var(--accent, #ff5434); color: var(--accent-ink, #140b07);
+  border: 1px solid rgba(255, 255, 255, 0.18); font-weight: 700;
+}
+.guide-card .btn-primary:hover:not(:disabled) { background: var(--accent-2, #ff8771); border-color: rgba(255, 255, 255, 0.26); }
+.guide-card .btn:focus-visible, .guide-card .guide-close:focus-visible, .guide-card:focus-visible {
+  outline: 2px solid var(--accent, #ff5434); outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-spot, .guide-card, .guide-dim, .guide-dot { transition: none !important; }
+}
