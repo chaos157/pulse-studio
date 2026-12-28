@@ -16,6 +16,7 @@ const CSS_FILES: &[(&str, &str)] = &[
     ("css/modals.css", include_str!("../web/css/modals.css")),
     ("css/features.css", include_str!("../web/css/features.css")),
     ("css/guide.css", include_str!("../web/css/guide.css")),
+    ("css/downloader.css", include_str!("../web/css/downloader.css")),
 ];
 
 const JS_FILES: &[(&str, &str)] = &[
@@ -61,6 +62,7 @@ const JS_FILES: &[(&str, &str)] = &[
     ("js/modals.js", include_str!("../web/js/modals.js")),
     ("js/prerender.js", include_str!("../web/js/prerender.js")),
     ("js/export-modal.js", include_str!("../web/js/export-modal.js")),
+    ("js/downloader.js", include_str!("../web/js/downloader.js")),
     ("js/app.js", include_str!("../web/js/app.js")),
 ];
 

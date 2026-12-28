@@ -1,4 +1,5 @@
 pub mod analysis;
+pub mod downloader;
 pub mod export;
 pub mod libraries;
 pub mod media;

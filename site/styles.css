@@ -1322,6 +1322,8 @@ p { text-wrap: pretty; }
 
 .download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
 .download-grid.single { grid-template-columns: minmax(0, 1fr); max-width: 760px; margin-inline: auto; }
+.download-grid.other-platforms { max-width: 920px; margin: 22px auto 0; }
+.download-card code { padding: 1px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--inline-bg); color: var(--ink); font-family: var(--font-mono); font-size: 0.82em; overflow-wrap: anywhere; }
 .download-card {
   position: relative;
   display: flex;

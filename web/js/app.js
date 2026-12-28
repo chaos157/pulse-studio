@@ -13,6 +13,7 @@ import { initTimeline } from './timeline.js';
 import { initPreviewGizmo } from './preview-gizmo.js';
 import { initMaskEditor } from './mask-editor.js';
 import { initGuide, openGuide } from './guide.js';
+import { initDownloader } from './downloader.js';
 import { initFaceTrack } from './face-track.js';
 import { initModals, openRenameProjectModal, openModal, closeModal } from './modals.js';
 import { initShortcuts, openShortcutsModal } from './shortcuts.js';
@@ -348,6 +349,7 @@ async function start() {
   initInspector();
   initTimeline();
   initModals();
+  initDownloader();
 
   window.addEventListener('error', (e) => {
     if (e && (e.error || e.message)) console.error('[Pulse] runtime error', e.error || e.message);

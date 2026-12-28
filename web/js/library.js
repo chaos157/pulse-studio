@@ -381,7 +381,7 @@ function renderMediaPane(root) {
   head.appendChild(actions);
   actions.querySelector('#media-import-btn').addEventListener('click', () => importMediaPick());
   actions.querySelector('#media-upload-btn').addEventListener('click', async () => {
-    const files = await pickFile('video/*,image/*,audio/*,.mp4,.mov,.mkv,.webm,.m4v,.avi,.jpg,.jpeg,.png,.webp,.gif,.mp3,.wav,.m4a,.aac,.ogg,.flac', true);
+    const files = await pickFile('video/*,image/*,audio/*,.mp4,.mov,.mkv,.webm,.m4v,.avi,.jpg,.jpeg,.png,.webp,.gif,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac', true);
     if (files && files.length) await importMediaFiles(files);
   });
   actions.querySelector('#media-folder-import-btn').addEventListener('click', () => importMediaFolderPick());

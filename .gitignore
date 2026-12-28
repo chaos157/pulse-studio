@@ -6,6 +6,6 @@
 /.freebuff/
 /.cloud-attachments/
 /.planning/
-/assets/tools/*.exe
+/assets/tools/*
 *.log
 .DS_Store

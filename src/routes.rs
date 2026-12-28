@@ -5,7 +5,7 @@ use axum::{Json, Router};
 use serde_json::{json, Value};
 
 use crate::state::AppState;
-use crate::{export, libraries, media, web};
+use crate::{downloader, export, libraries, media, web};
 
 pub fn build_router(state: Arc<AppState>) -> Router {
     Router::new()
@@ -42,6 +42,9 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/projects/save", post(libraries::save_project_file))
         .route("/api/projects/open", post(libraries::open_project_file))
         .route("/api/system/open-folder", post(media::open_folder))
+        .route("/api/downloader/info", post(downloader::info))
+        .route("/api/downloader/start", post(downloader::start_download))
+        .route("/api/downloader/status/{id}", get(downloader::download_status))
         .route("/api/export/video", post(export::start_export))
         .route("/api/export/status/{id}", get(export::export_status))
         .route("/api/export/reveal", post(export::reveal_export))

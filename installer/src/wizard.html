@@ -284,7 +284,7 @@
     </div>
     <ol class="steps" id="steps"></ol>
     <div class="side-foot">
-      <span class="ver" id="side-ver">Version Beta 0.1.2</span>
+      <span class="ver" id="side-ver">Version Beta 0.1.3</span>
       <span>Runs locally on your PC</span>
     </div>
   </aside>
@@ -539,7 +539,7 @@
     document.documentElement.dataset.mode = mode;
     document.title = mode === 'install' ? 'Pulse Studio Setup' : 'Pulse Studio Uninstall';
     $('side-kicker').textContent = mode === 'install' ? 'Setup' : 'Uninstall';
-    $('side-ver').textContent = `Version Beta ${boot.version || '0.1.2'}`;
+    $('side-ver').textContent = `Version Beta ${boot.version || '0.1.3'}`;
     document.querySelectorAll('[data-app-mb]').forEach((el) => { el.textContent = boot.appMb || 235; });
     STAGES = {
       install: Array.isArray(boot.installStages) ? boot.installStages : [],

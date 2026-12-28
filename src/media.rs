@@ -20,10 +20,10 @@ use crate::state::{AppState, MediaAsset, STOCK_IMAGES};
 
 pub const MEDIA_EXTS: &[&str] = &[
     "mp4", "mov", "mkv", "webm", "m4v", "avi", "jpg", "jpeg", "png", "webp", "gif", "bmp", "mp3",
-    "wav", "m4a", "aac", "ogg", "flac",
+    "wav", "m4a", "aac", "ogg", "opus", "flac",
 ];
 const IMAGE_EXTS: &[&str] = &["jpg", "jpeg", "png", "webp", "gif", "bmp"];
-const AUDIO_EXTS: &[&str] = &["mp3", "wav", "m4a", "aac", "ogg", "flac"];
+const AUDIO_EXTS: &[&str] = &["mp3", "wav", "m4a", "aac", "ogg", "opus", "flac"];
 
 /// Build a command for a console helper program (FFmpeg, FFprobe) without a
 /// console window on Windows. The editor is a GUI app, so spawning these
@@ -41,10 +41,17 @@ pub fn quiet_command(program: &str) -> Command {
 
 static TOOL_DIR: OnceLock<PathBuf> = OnceLock::new();
 
-#[cfg(feature = "bundled-tools")]
+// Release builds embed FFmpeg and FFprobe. Windows uses the .exe files in
+// assets/tools/; Linux and macOS use extensionless binaries placed there by
+// scripts/build-unix.sh or the GitHub Actions workflow.
+#[cfg(all(feature = "bundled-tools", target_os = "windows"))]
 static BUNDLED_FFMPEG: &[u8] = include_bytes!("../assets/tools/ffmpeg.exe");
-#[cfg(feature = "bundled-tools")]
+#[cfg(all(feature = "bundled-tools", target_os = "windows"))]
 static BUNDLED_FFPROBE: &[u8] = include_bytes!("../assets/tools/ffprobe.exe");
+#[cfg(all(feature = "bundled-tools", not(target_os = "windows")))]
+static BUNDLED_FFMPEG: &[u8] = include_bytes!("../assets/tools/ffmpeg");
+#[cfg(all(feature = "bundled-tools", not(target_os = "windows")))]
+static BUNDLED_FFPROBE: &[u8] = include_bytes!("../assets/tools/ffprobe");
 
 fn resolve_tool(env_key: &str, stem: &str) -> String {
     if let Ok(custom) = std::env::var(env_key) {
@@ -70,6 +77,23 @@ fn resolve_tool(env_key: &str, stem: &str) -> String {
             }
         }
     }
+    // Linux and macOS: GUI apps started from a launcher often get a minimal
+    // PATH, so also look in the usual system and Homebrew folders.
+    #[cfg(not(target_os = "windows"))]
+    {
+        for dir in [
+            "/opt/homebrew/bin",
+            "/usr/local/bin",
+            "/usr/local/opt/ffmpeg/bin",
+            "/usr/bin",
+            "/bin",
+        ] {
+            let path = Path::new(dir).join(&file);
+            if path.is_file() {
+                return path.to_string_lossy().to_string();
+            }
+        }
+    }
     stem.to_string()
 }
 
@@ -88,8 +112,10 @@ pub fn ensure_bundled_tools(data_dir: &Path) -> anyhow::Result<()> {
         let dir = data_dir.join("tools");
         std::fs::create_dir_all(&dir)
             .map_err(|e| anyhow::anyhow!("create tool folder {}: {e}", dir.display()))?;
-        for (name, bytes) in [("ffmpeg.exe", BUNDLED_FFMPEG), ("ffprobe.exe", BUNDLED_FFPROBE)] {
-            let path = dir.join(name);
+        let suffix = std::env::consts::EXE_SUFFIX;
+        for (stem, bytes) in [("ffmpeg", BUNDLED_FFMPEG), ("ffprobe", BUNDLED_FFPROBE)] {
+            let name = format!("{stem}{suffix}");
+            let path = dir.join(&name);
             let up_to_date = std::fs::metadata(&path)
                 .map(|m| m.len() as usize == bytes.len())
                 .unwrap_or(false);
@@ -102,6 +128,12 @@ pub fn ensure_bundled_tools(data_dir: &Path) -> anyhow::Result<()> {
                 }
                 std::fs::rename(&tmp, &path)
                     .map_err(|e| anyhow::anyhow!("install bundled {name}: {e}"))?;
+            }
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755))
+                    .map_err(|e| anyhow::anyhow!("make bundled {name} executable: {e}"))?;
             }
         }
         let _ = TOOL_DIR.set(dir);
@@ -269,6 +301,17 @@ pub fn clean_folder(raw: &str) -> String {
 }
 
 fn import_one_blocking(state: &AppState, src: &Path, folder: Option<&str>) -> Result<MediaAsset, String> {
+    let name = src
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("Imported media")
+        .to_string();
+    import_media_file(state, src, &name, folder)
+}
+
+/// Copy a media file into the pool, probe it and register it under `name`.
+/// Shared by the file picker and the media downloader.
+pub fn import_media_file(state: &AppState, src: &Path, name: &str, folder: Option<&str>) -> Result<MediaAsset, String> {
     let src = std::fs::canonicalize(src).map_err(|e| format!("File not found: {e}"))?;
     let ext = ext_of(&src);
     if !allowed_ext(&ext) {
@@ -288,14 +331,9 @@ fn import_one_blocking(state: &AppState, src: &Path, folder: Option<&str>) -> Re
             return Err(e);
         }
     };
-    let name = src
-        .file_name()
-        .and_then(|s| s.to_str())
-        .unwrap_or("Imported media")
-        .to_string();
     let asset = MediaAsset {
         id,
-        name,
+        name: name.to_string(),
         path: dest.to_string_lossy().to_string(),
         kind: info.kind,
         duration: info.duration,
@@ -353,7 +391,7 @@ pub async fn pick_media(State(state): State<Arc<AppState>>) -> Response {
                 "Video, image & audio",
                 &[
                     "mp4", "mov", "mkv", "webm", "m4v", "avi", "jpg", "jpeg", "png", "webp", "gif",
-                    "mp3", "wav", "m4a", "aac", "ogg", "flac",
+                    "mp3", "wav", "m4a", "aac", "ogg", "opus", "flac",
                 ],
             )
             .pick_files()

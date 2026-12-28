@@ -89,7 +89,7 @@
           <article class="principle-card reveal" style="--delay:180ms">
             <span class="principle-icon">04</span>
             <h3>Honest about limits</h3>
-            <p>Version 0.1.2 is an early release. The preview-first effects and export approximations are listed openly below instead of hidden in fine print.</p>
+            <p>Version 0.1.3 is an early release. The preview-first effects and export approximations are listed openly below instead of hidden in fine print.</p>
           </article>
         </div>
       </div>
@@ -111,7 +111,7 @@
             <details open>
               <summary>What exactly is Pulse Studio?</summary>
               <div class="faq-body">
-                <p>Pulse Studio is a native Windows desktop video editor. A Rust service manages media, analysis, libraries and export; the editing interface is a Canvas 2D app inside a WebView window. It is designed for quick, capable edits on a local PC without a cloud subscription.</p>
+                <p>Pulse Studio is a native desktop video editor for Windows, Linux and macOS. A Rust service manages media, analysis, libraries, the media downloader and export; the editing interface is a Canvas 2D app inside a WebView window. It is designed for quick, capable edits on a local PC without a cloud subscription.</p>
               </div>
             </details>
             <details>
@@ -121,16 +121,23 @@
               </div>
             </details>
             <details>
+              <summary>How does the media downloader work?</summary>
+              <div class="faq-body">
+                <p>Click <strong>Download</strong> in the top bar and paste a YouTube or TikTok link. <strong>Check link</strong> reads the title and every quality the link offers. Pick a format (video: MP4, MKV, WebM, MOV; audio: MP3, M4A, AAC, ALAC, FLAC, WAV, OPUS, OGG Vorbis) and a quality, then download; the file lands in your Media Pool. On first use, the app fetches yt-dlp from the official yt-dlp GitHub releases into its tools folder.</p>
+                <p>The downloader needs an internet connection and supports one video at a time (no playlists or batches). Download only media you have the right to save.</p>
+              </div>
+            </details>
+            <details>
               <summary>Which files can I import and export?</summary>
               <div class="faq-body">
-                <p><strong>Video:</strong> MP4, MOV, MKV, WebM, M4V and AVI. <strong>Images:</strong> JPG, JPEG, PNG, WebP, GIF and BMP. <strong>Audio:</strong> MP3, WAV, M4A, AAC, OGG and FLAC.</p>
+                <p><strong>Video:</strong> MP4, MOV, MKV, WebM, M4V and AVI. <strong>Images:</strong> JPG, JPEG, PNG, WebP, GIF and BMP. <strong>Audio:</strong> MP3, WAV, M4A, AAC, OGG, OPUS and FLAC.</p>
                 <p>Exports are MP4 files with H.264 or H.265 video and AAC audio, from 360p up to 4K.</p>
               </div>
             </details>
             <details>
               <summary>Does Pulse Studio need the internet?</summary>
               <div class="faq-body">
-                <p>No. You need the internet to download the app. After that, editing, previewing, local AI tools and export all work offline. The editor does not load external fonts, scripts or stylesheets.</p>
+                <p>No. You need the internet to download the app and to use the media downloader, which also fetches the yt-dlp tool once on first use. After that, editing, previewing, local AI tools and export all work offline. The editor does not load external fonts, scripts or stylesheets.</p>
               </div>
             </details>
             <details>
@@ -143,7 +150,7 @@
             <details>
               <summary>Where are my projects saved?</summary>
               <div class="faq-body">
-                <p>In <code>%USERPROFILE%\Videos\Pulse Studio</code> by default. Inside it you will find <code>projects/</code>, <code>media/</code>, <code>presets/</code>, <code>graphs/</code> and <code>exports/</code>. Set the <code>PULSE_DATA_DIR</code> environment variable to choose a different folder; the older <code>CUTFLOW_DATA_DIR</code> name is still read.</p>
+                <p>In <code>%USERPROFILE%\Videos\Pulse Studio</code> on Windows, or <code>~/Videos/Pulse Studio</code> on Linux and macOS, by default. Inside it you will find <code>projects/</code>, <code>media/</code>, <code>presets/</code>, <code>graphs/</code> and <code>exports/</code>. Set the <code>PULSE_DATA_DIR</code> environment variable to choose a different folder; the older <code>CUTFLOW_DATA_DIR</code> name is still read.</p>
                 <p>If an older library exists in <code>Videos\CutFlow Studio</code>, Pulse Studio reuses that folder so previous work stays visible.</p>
               </div>
             </details>
@@ -157,14 +164,14 @@
             <details>
               <summary>Will background removal appear in my exported MP4?</summary>
               <div class="faq-body">
-                <p>Not in version 0.1.2. AI Background Remover is a preview feature and its matte is not applied during MP4 export. For an exported result, use the Chroma Key effect with a plain backdrop. The AI Face Tracker is different: it writes real position, rotation and scale keyframes that are used by preview and export.</p>
+                <p>Not in version 0.1.3. AI Background Remover is a preview feature and its matte is not applied during MP4 export. For an exported result, use the Chroma Key effect with a plain backdrop. The AI Face Tracker is different: it writes real position, rotation and scale keyframes that are used by preview and export.</p>
               </div>
             </details>
             <details>
               <summary>Is the export identical to the preview?</summary>
               <div class="faq-body">
                 <p>Not always, pixel for pixel. Pulse Studio uses two engines: a real-time Canvas 2D compositor for preview and an FFmpeg encode for the final file. Native filters and transforms use FFmpeg filter graphs. Clips that need browser rendering — text, compound clips, Motion Tile and many complex effects — are pre-rendered frame by frame in the browser engine before encoding.</p>
-                <p>Because the engines are separate, some complex effects can differ slightly from the live preview and can take longer to export. Exports are also limited to timelines under 60 minutes in version 0.1.2.</p>
+                <p>Because the engines are separate, some complex effects can differ slightly from the live preview and can take longer to export. Exports are also limited to timelines under 60 minutes in version 0.1.3.</p>
               </div>
             </details>
             <details>
@@ -182,7 +189,7 @@
             <details>
               <summary>Does it run on macOS, Linux or mobile?</summary>
               <div class="faq-body">
-                <p>No packaged builds exist for those platforms. Version 0.1.2 is a 64-bit Windows release. The source code is available, but the installer, shortcuts and bundled media tools are Windows-specific.</p>
+                <p>Yes. Version 0.1.3 ships for Windows 10/11 (x64), Linux (x64 and arm64) and macOS 11 or newer (Apple Silicon and Intel). There are no mobile apps. Linux and macOS packages are built by GitHub Actions: Linux gets a tar.gz with FFmpeg and FFprobe inside; macOS gets an unsigned app bundle that uses FFmpeg from Homebrew or <code>FFMPEG_PATH</code>. The Windows installer is the only one with shortcuts and an uninstaller.</p>
               </div>
             </details>
           </div>
@@ -194,7 +201,7 @@
       <div class="container">
         <div class="section-head reveal">
           <p class="eyebrow"><span class="dot"></span>Known limitations</p>
-          <h2 class="section-title">What version 0.1.2 does not do yet.</h2>
+          <h2 class="section-title">What version 0.1.3 does not do yet.</h2>
           <p class="section-lead">This is an early public release. These are the real limits to know before you start a project you care about.</p>
         </div>
         <div class="limits-grid">
@@ -229,15 +236,15 @@
           <article class="limit-card reveal">
             <span class="limit-num">05</span>
             <div>
-              <h3>Windows x64 only</h3>
-              <p>The current release targets 64-bit Windows 10 and 11. There are no macOS, Linux, Android or iOS packages, and no web-hosted editor.</p>
+              <h3>Linux and macOS need extra pieces</h3>
+              <p>Linux needs GTK 3 and WebKit2GTK 4.1 from the distribution. macOS needs FFmpeg installed (for example with Homebrew), and the app is unsigned, so the first launch needs right-click › Open. Linux and macOS packages are built by GitHub Actions; there are no mobile apps and no web-hosted editor.</p>
             </div>
           </article>
           <article class="limit-card reveal" style="--delay:50ms">
             <span class="limit-num">06</span>
             <div>
               <h3>Unsigned executable</h3>
-              <p>Version 0.1.2 has no commercial code-signing certificate, so SmartScreen may warn on first launch. Check the SHA-256 on the <a href="download.html#verify" style="color:var(--ember-ink);font-weight:600">download page</a> before running it.</p>
+              <p>Version 0.1.3 has no commercial code-signing certificate on Windows or macOS, so SmartScreen or Gatekeeper may warn on first launch. Check the SHA-256 on the <a href="download.html#verify" style="color:var(--ember-ink);font-weight:600">download page</a> before running it.</p>
             </div>
           </article>
           <article class="limit-card reveal" style="--delay:100ms">
@@ -252,6 +259,13 @@
             <div>
               <h3>Text uses your system fonts</h3>
               <p>Titles and text clips use fonts installed on your PC. The app does not bundle font files, so a project opened on another computer may need a font that machine does not have.</p>
+            </div>
+          </article>
+          <article class="limit-card reveal" style="--delay:50ms">
+            <span class="limit-num">09</span>
+            <div>
+              <h3>Downloader limits</h3>
+              <p>The media downloader takes YouTube and TikTok links only, one video at a time (no playlists or batches). It needs internet access and downloads yt-dlp once on first use. WebM output from non-WebM sources re-encodes, which takes longer. Download only media you have the right to save.</p>
             </div>
           </article>
         </div>
@@ -291,6 +305,11 @@
             <p>The app is built on Rust and open-source crates including Axum, Tokio, Serde, Wry, Tao, UUID, anyhow and directories. Their license notices apply to those components.</p>
             <p><a href="https://github.com/chaos157/pulse-studio/blob/main/Cargo.toml" target="_blank" rel="noopener">See the manifest on GitHub</a></p>
           </article>
+          <article class="credit-card reveal" style="--delay:120ms">
+            <h3>yt-dlp</h3>
+            <p>The media downloader uses yt-dlp to read and fetch YouTube and TikTok links. It is not bundled: the app downloads it on first use from the official yt-dlp GitHub releases into the tools folder. yt-dlp is released under the Unlicense.</p>
+            <p><a href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">github.com/yt-dlp/yt-dlp</a></p>
+          </article>
           <article class="credit-card reveal" style="--delay:60ms">
             <h3>Names &amp; trademarks</h3>
             <p>Effect family labels such as “AE Classics”, “Sapphire Inspired”, “CapCut Basics”, “Resolve Inspired” and “Plugin Inspired” describe familiar editing styles only. Every effect is an original implementation. Pulse Studio is not affiliated with or endorsed by Adobe, Boris FX, ByteDance, Blackmagic Design or any other vendor.</p>
@@ -305,7 +324,7 @@
           <div>
             <p class="eyebrow"><span class="dot"></span>Still curious?</p>
             <h2>Found a bug or have an idea?</h2>
-            <p>Open an issue with your Windows version, what you expected, and what happened. You can also read how the app is put together and build it yourself.</p>
+            <p>Open an issue with your OS and version, what you expected, and what happened. You can also read how the app is put together and build it yourself.</p>
           </div>
           <div class="button-row">
             <a class="btn btn-primary btn-lg" href="https://github.com/chaos157/pulse-studio/issues" target="_blank" rel="noopener">Open an issue</a>
@@ -324,8 +343,8 @@
             <img src="assets/logo.svg" width="34" height="34" alt="">
             <span>Pulse <em>Studio</em></span>
           </a>
-          <p>A fast, local video editor for Windows. Real-time preview, deep controls and no cloud lock-in.</p>
-          <div class="footer-tags"><span>v0.1.2</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
+          <p>A fast, local video editor for Windows, Linux and macOS. Real-time preview, deep controls and no cloud lock-in.</p>
+          <div class="footer-tags"><span>v0.1.3</span><span>Windows · Linux · macOS</span><span>MIT license</span><span>Works offline</span></div>
         </div>
         <div class="footer-col">
           <h3>Product</h3>

@@ -52,10 +52,24 @@ pub struct ExportJob {
     pub message: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DownloadJob {
+    pub id: String,
+    pub state: String, // "running" | "done" | "error"
+    pub stage: String,
+    pub progress: f64, // 0..100
+    pub message: String,
+    pub title: Option<String>,
+    pub error: Option<String>,
+    pub asset: Option<MediaAsset>,
+}
+
 pub struct AppState {
     pub data_dir: PathBuf,
     pub media: Mutex<Vec<MediaAsset>>,
     pub jobs: Mutex<HashMap<String, ExportJob>>,
+    pub downloads: Mutex<HashMap<String, DownloadJob>>,
 }
 
 impl AppState {
@@ -68,7 +82,7 @@ impl AppState {
                 .join(data_dir)
         };
         for sub in [
-            "media", "thumbs", "demo", "presets", "graphs", "projects", "exports", "prerender",
+            "media", "thumbs", "demo", "presets", "graphs", "projects", "exports", "prerender", "downloads",
         ] {
             fs::create_dir_all(data_dir.join(sub))
                 .with_context(|| format!("create data folder {sub}"))?;
@@ -81,6 +95,7 @@ impl AppState {
             data_dir,
             media: Mutex::new(media),
             jobs: Mutex::new(HashMap::new()),
+            downloads: Mutex::new(HashMap::new()),
         });
         state.seed_demo_assets()?;
         state.save_media_index()?;
@@ -107,6 +122,12 @@ impl AppState {
     }
     pub fn prerender_dir(&self) -> PathBuf {
         self.data_dir.join("prerender")
+    }
+    pub fn downloads_dir(&self) -> PathBuf {
+        self.data_dir.join("downloads")
+    }
+    pub fn tools_dir(&self) -> PathBuf {
+        self.data_dir.join("tools")
     }
 
     pub fn asset(&self, id: &str) -> Option<MediaAsset> {
