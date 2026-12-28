@@ -109,8 +109,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       # FFmpeg on macOS comes from the system (Homebrew). Installing it here
-      # also lets the build script create the app icon.
-      - name: Install FFmpeg
+      # also lets the build script create the app icon. It is optional: on
+      # Intel runners Homebrew can build FFmpeg from source for a long time,
+      # so give it a short time limit and continue without the icon.
+      - name: Install FFmpeg (optional)
+        continue-on-error: true
+        timeout-minutes: 8
         run: brew install ffmpeg
 
       - name: Run library tests (current branch only)
