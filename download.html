@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download — Pulse Studio</title>
-  <meta name="description" content="Download Pulse Studio v0.1.2 for Windows. Check system requirements, verify the SHA-256 hash and read install notes.">
+  <meta name="description" content="Download Pulse Studio v0.1.3 for Windows, Linux and macOS. Check system requirements, verify the SHA-256 hash and read install notes.">
   <meta name="theme-color" content="#f7f3ed">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Download Pulse Studio for Windows">
@@ -57,11 +57,11 @@
     <section class="page-hero center">
       <div class="container">
         <p class="eyebrow"><span class="dot"></span>Download</p>
-        <h1>Pulse Studio <span class="grad-text">for Windows.</span></h1>
-        <p class="page-lead">One app, one file. The installer sets up Pulse Studio for your Windows user, with optional shortcuts and an uninstaller. It is free and includes FFmpeg and FFprobe.</p>
+        <h1>Pulse Studio <span class="grad-text">for your desktop.</span></h1>
+        <p class="page-lead">Pick your platform. On Windows, the installer sets up Pulse Studio for your user, with optional shortcuts and an uninstaller. Linux gets a tar.gz with FFmpeg inside, and macOS gets an app bundle. It is free on all three.</p>
         <div class="page-meta">
-          <span class="pill"><strong>v0.1.2 Beta</strong> latest release</span>
-          <span class="pill"><strong>Windows</strong> 10 / 11 · 64-bit</span>
+          <span class="pill"><strong>v0.1.3 Beta</strong> latest release</span>
+          <span class="pill"><strong>Windows · Linux · macOS</strong></span>
           <span class="pill"><strong>MIT</strong> license</span>
           <span class="pill"><span class="dot"></span>No account needed</span>
         </div>
@@ -91,12 +91,12 @@
           </div>
           <div class="fact-strip-item">
             <span class="fact-strip-label">Release date</span>
-            <strong class="fact-strip-num fact-strip-num-text">26 Dec 2026</strong>
-            <span class="fact-strip-sub">Beta 0.1.2 update</span>
+            <strong class="fact-strip-num fact-strip-num-text">27 Dec 2026</strong>
+            <span class="fact-strip-sub">Beta 0.1.3 update</span>
           </div>
           <div class="fact-strip-item">
             <span class="fact-strip-label">File size</span>
-            <strong class="fact-strip-num fact-strip-num-text">223 MB</strong>
+            <strong class="fact-strip-num fact-strip-num-text">225 MB</strong>
             <span class="fact-strip-sub">Windows installer</span>
           </div>
         </div>
@@ -109,25 +109,73 @@
             <p class="dl-file">Pulse-Studio-Setup.exe</p>
             <p>Installs Pulse Studio for your Windows user, adds optional Desktop and Start menu shortcuts, registers it in Windows Settings › Apps and includes an uninstaller. Your projects and media are kept if you uninstall.</p>
             <ul class="dl-facts">
-              <li>223 MB</li>
-              <li>Version 0.1.2</li>
+              <li>225 MB</li>
+              <li>Version 0.1.3</li>
               <li>Windows x64</li>
               <li>Per-user install</li>
             </ul>
             <div class="dl-hash">
-              <code id="sha-setup">add7c3dd7233f420edfb10a34e1c5bbc5b825c5b6c31e469126ff9cbd56db545</code>
+              <code id="sha-setup">5f9fcce13a637f493ca5a9c42975350ac6a713949a0fd8c514602a79da73940e</code>
               <button class="copy-btn" type="button" data-copy-target="sha-setup" aria-label="Copy installer SHA-256 hash">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
                 <span>Copy</span>
               </button>
             </div>
             <div class="dl-actions">
-              <a class="btn btn-primary btn-lg" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.2/Pulse-Studio-Setup.exe" data-download>
+              <a class="btn btn-primary btn-lg" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.3/Pulse-Studio-Setup.exe" data-download>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-                Download installer <span class="btn-size">223 MB</span>
+                Download installer <span class="btn-size">225 MB</span>
               </a>
-              <p class="dl-alt">SHA-256 is above. <a href="https://github.com/chaos157/pulse-studio/releases/tag/v0.1.2" target="_blank" rel="noopener">View the release on GitHub</a>.</p>
+              <p class="dl-alt">SHA-256 is above. <a href="https://github.com/chaos157/pulse-studio/releases/tag/v0.1.3" target="_blank" rel="noopener">View the release on GitHub</a>.</p>
               <p class="dl-older"><a href="#older-versions">See older versions</a></p>
+            </div>
+          </article>
+        </div>
+        <div class="download-grid other-platforms">
+          <article class="download-card reveal">
+            <span class="dl-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            </span>
+            <h3>Linux</h3>
+            <p class="dl-file">Pulse-Studio-Linux-x64.tar.gz</p>
+            <p>One tar.gz with the app, FFmpeg and FFprobe inside. Unpack it and run <code>./pulse-studio</code>. Needs GTK 3 and WebKit2GTK 4.1 from your distribution. An arm64 package is on the release page.</p>
+            <ul class="dl-facts">
+              <li>Linux x64 &amp; arm64</li>
+              <li>Version 0.1.3</li>
+              <li>FFmpeg included</li>
+              <li>tar.gz</li>
+            </ul>
+            <div class="dl-actions">
+              <a class="btn btn-primary btn-lg" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.3/Pulse-Studio-Linux-x64.tar.gz" data-download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                Download for Linux
+              </a>
+              <p class="dl-alt">Built by GitHub Actions. <a href="https://github.com/chaos157/pulse-studio/releases/tag/v0.1.3" target="_blank" rel="noopener">Hashes and arm64 on GitHub</a>.</p>
+            </div>
+          </article>
+          <article class="download-card reveal" style="--delay:80ms">
+            <span class="dl-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            </span>
+            <h3>macOS</h3>
+            <p class="dl-file">Pulse-Studio-macOS-arm64.zip · Pulse-Studio-macOS-x64.zip</p>
+            <p>An app bundle (<code>Pulse Studio.app</code>) for macOS 11 or newer. Needs FFmpeg installed (<code>brew install ffmpeg</code>). The build is unsigned: right-click the app and choose Open the first time.</p>
+            <ul class="dl-facts">
+              <li>Apple Silicon &amp; Intel</li>
+              <li>Version 0.1.3</li>
+              <li>FFmpeg via Homebrew</li>
+              <li>zip</li>
+            </ul>
+            <div class="dl-actions">
+              <a class="btn btn-primary btn-lg" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.3/Pulse-Studio-macOS-arm64.zip" data-download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                Download for Apple Silicon
+              </a>
+              <a class="btn btn-outline btn-lg" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.3/Pulse-Studio-macOS-x64.zip" data-download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                Download for Intel
+              </a>
+              <p class="dl-alt">Built by GitHub Actions. <a href="https://github.com/chaos157/pulse-studio/releases/tag/v0.1.3" target="_blank" rel="noopener">Hashes on GitHub</a>.</p>
             </div>
           </article>
         </div>
@@ -167,19 +215,19 @@
           <div class="reveal">
             <p class="eyebrow"><span class="dot"></span>System requirements</p>
             <h2>What you need to run it.</h2>
-            <p>Pulse Studio is a native Windows desktop app. There is no web version and no account to create.</p>
+            <p>Pulse Studio is a native desktop app for Windows, Linux and macOS. There is no web version and no account to create.</p>
             <div class="notice" style="margin-top:20px">
-              <p><strong>Windows only, for now.</strong> The v0.1.2 download is a 64-bit Windows build. macOS and Linux packages are not provided.</p>
+              <p><strong>Three desktop platforms.</strong> The v0.1.3 release ships for 64-bit Windows and Linux, and for macOS 11 or newer on Apple Silicon and Intel. Mobile is not supported.</p>
             </div>
           </div>
           <dl class="req-table reveal" style="--delay:80ms">
-            <div class="req-row"><dt>Operating system</dt><dd>Windows 10 or Windows 11, 64-bit. The release is built for Windows x64.</dd></div>
-            <div class="req-row"><dt>WebView2 Runtime</dt><dd>The app window uses Microsoft Edge WebView2. It is already installed on Windows 11 and most Windows 10 PCs. If it is missing, the app shows a message with Microsoft's download link.</dd></div>
-            <div class="req-row"><dt>Media tools</dt><dd>FFmpeg and FFprobe are bundled inside the installer. You do not need to install them separately.</dd></div>
-            <div class="req-row"><dt>Disk space</dt><dd>About 223 MB for the installer and the installed app, plus room for your media, projects and finished exports. Keep at least 1 GB free to start.</dd></div>
+            <div class="req-row"><dt>Operating system</dt><dd>Windows 10 or Windows 11 (x64), Linux (x64 or arm64), or macOS 11 or newer (Apple Silicon or Intel).</dd></div>
+            <div class="req-row"><dt>System libraries</dt><dd>Windows uses Microsoft Edge WebView2, which is already on Windows 11 and most Windows 10 PCs. Linux needs GTK 3 and WebKit2GTK 4.1. macOS uses the built-in WKWebView.</dd></div>
+            <div class="req-row"><dt>Media tools</dt><dd>FFmpeg and FFprobe are bundled inside the Windows installer and the Linux tar.gz. On macOS, install them with Homebrew (<code>brew install ffmpeg</code>) or set <code>FFMPEG_PATH</code>.</dd></div>
+            <div class="req-row"><dt>Disk space</dt><dd>About 225 MB for the installer and the installed app, plus room for your media, projects and finished exports. Keep at least 1 GB free to start.</dd></div>
             <div class="req-row"><dt>Memory &amp; CPU</dt><dd>No official benchmark has been published yet. 4 GB of RAM is a practical baseline for simple edits; 8 GB or more is sensible for HD and 4K projects.</dd></div>
             <div class="req-row"><dt>Administrator rights</dt><dd>Not needed for the default per-user install folder. Custom system folders may still ask for permission.</dd></div>
-            <div class="req-row"><dt>Internet</dt><dd>Only needed to download the app and its updates. Editing, AI tools and export work offline.</dd></div>
+            <div class="req-row"><dt>Internet</dt><dd>Needed to download the app and its updates, and for the media downloader. Editing, AI tools and export work offline.</dd></div>
           </dl>
         </div>
       </div>
@@ -191,9 +239,9 @@
           <div class="reveal">
             <p class="eyebrow"><span class="dot"></span>Verify a download</p>
             <h2>Check the file before you run it.</h2>
-            <p>Open PowerShell in the folder where you saved the EXE and run this command. Compare the result with the hash on this page; it must match exactly.</p>
+            <p>Open PowerShell in the folder where you saved the EXE and run this command. Compare the result with the hash on this page; it must match exactly. For Linux and macOS files, the SHA-256 of each asset is listed on the GitHub release page and in the API digest field.</p>
             <div class="notice" style="margin-top:20px">
-              <p><strong>About SmartScreen.</strong> Pulse Studio v0.1.2 is not code-signed. Windows may show “Windows protected your PC” on first launch. That is expected for an unsigned indie build. Verify the SHA-256 first, then use <strong>More info › Run anyway</strong> if it matches.</p>
+              <p><strong>About SmartScreen.</strong> Pulse Studio v0.1.3 is not code-signed on Windows or macOS. Windows may show “Windows protected your PC” on first launch, and macOS may block the unsigned app until you right-click it and choose Open. That is expected for an unsigned indie build. Verify the file first; on Windows use <strong>More info › Run anyway</strong> if the hash matches.</p>
             </div>
           </div>
           <div class="reveal" style="--delay:80ms">
@@ -206,7 +254,7 @@
 Get-FileHash .\Pulse-Studio-Setup.exe -Algorithm SHA256</pre>
             </div>
             <div class="visual-note-grid" style="margin-top:14px">
-              <div class="visual-note"><strong>Installer hash</strong><span style="font-family:var(--font-mono);font-size:.68rem;overflow-wrap:anywhere">add7c3dd7233f420edfb10a34e1c5bbc5b825c5b6c31e469126ff9cbd56db545</span></div>
+              <div class="visual-note"><strong>Installer hash</strong><span style="font-family:var(--font-mono);font-size:.68rem;overflow-wrap:anywhere">5f9fcce13a637f493ca5a9c42975350ac6a713949a0fd8c514602a79da73940e</span></div>
             </div>
           </div>
         </div>
@@ -218,18 +266,18 @@ Get-FileHash .\Pulse-Studio-Setup.exe -Algorithm SHA256</pre>
         <div class="split">
           <div class="reveal">
             <p class="eyebrow"><span class="dot"></span>Release notes</p>
-            <h2>Version Beta 0.1.2.</h2>
-            <p>The Beta 0.1.2 update of Pulse Studio, released on 26 December 2026. It adds a guided tour for new users that shows how the editor is laid out and how a video comes together: media, preview, timeline, clip settings, effects and export. It is an early release, so read the <a href="info.html#limits" style="color:var(--ember-ink);font-weight:600">known limitations</a> before you start a large project.</p>
+            <h2>Version Beta 0.1.3.</h2>
+            <p>The Beta 0.1.3 update of Pulse Studio, released on 27 December 2026. It adds a media downloader for YouTube and TikTok links, and brings the app to Linux and macOS. It is an early release, so read the <a href="info.html#limits" style="color:var(--ember-ink);font-weight:600">known limitations</a> before you start a large project.</p>
           </div>
           <div class="reveal" style="--delay:80ms">
             <ul class="release-list">
-              <li><strong>Guided tour for new users.</strong> Open the guide from the launcher, the Guide button in the top bar or the project menu. Each step spotlights one part of the editor, from the media pool to export, with a short tip and Next / Back controls.</li>
-              <li><strong>Points at the real editor.</strong> The guide highlights the live panels, so it fits the window and switches tabs for you. Close it with Esc or Finish and reopen it at any time.</li>
-              <li><strong>From Beta 0.1.1.</strong> Always-on main-track magnet, steadier preview scrubbing, resizable masks with feather (premade shapes or a pen tool) and 16 more effects, for 271 effects in 14 families alongside 56 transitions and 77 animations.</li>
+              <li><strong>Media downloader.</strong> A new Download button in the top bar opens a panel where you paste a YouTube or TikTok link. Check link reads the title and every quality the link offers; pick a format and a quality, then download. The file is saved straight into your Media Pool and the Media tab opens.</li>
+              <li><strong>All qualities and formats.</strong> Video qualities match every resolution the link offers (from Best available through 2160p down to 144p); audio qualities list every bitrate tier. Video formats: MP4, MKV, WebM, MOV. Audio formats: MP3, M4A, AAC, ALAC, FLAC, WAV, OPUS and OGG Vorbis. yt-dlp is fetched once on first use, and FFmpeg does the merging and conversion.</li>
+              <li><strong>Linux and macOS.</strong> The same codebase now builds and runs on Linux (x64 and arm64, FFmpeg included) and macOS 11 or newer (Apple Silicon and Intel). Linux and macOS packages are built by GitHub Actions; older releases can also be built for both platforms from the workflow.</li>
+              <li><strong>From Beta 0.1.2.</strong> Guided tour for new users in eight steps that spotlight each part of the editor, plus the always-on main-track magnet, steadier preview scrubbing, resizable masks with feather and 16 more effects, for 271 effects in 14 families alongside 56 transitions and 77 animations.</li>
               <li><strong>Local video editor core.</strong> Native Rust app window, local Axum service, real-time Canvas 2D preview, six core tracks, keyframes, Bezier graph editor, 18 color controls and adjustment layers.</li>
               <li><strong>Local AI helpers.</strong> U²-Netp background removal, YuNet face tracking, Auto Center, Scene Cutter and stereo Voice Tools.</li>
-              <li><strong>FFmpeg export.</strong> MP4 output from 360p to 4K, H.264 or H.265, 24–60 fps, AAC audio and browser frame prerendering for complex clips.</li>
-              <li><strong>Windows packaging.</strong> Per-user setup wizard with uninstaller. The installer includes FFmpeg and FFprobe.</li>
+              <li><strong>Export and packaging.</strong> MP4 output from 360p to 4K, H.264 or H.265, 24–60 fps and AAC audio. Windows installer and portable EXE with FFmpeg and FFprobe inside.</li>
             </ul>
           </div>
         </div>
@@ -267,7 +315,7 @@ Get-FileHash .\Pulse-Studio-Setup.exe -Algorithm SHA256</pre>
             <details>
               <summary>Why does Windows SmartScreen show a warning?</summary>
               <div class="faq-body">
-                <p>Version 0.1.2 is not signed with a commercial code-signing certificate, so Windows cannot verify the publisher automatically. Compare the file hash on this page with <code>Get-FileHash</code> before running it. If the hashes match, choose <strong>More info › Run anyway</strong>.</p>
+                <p>Version 0.1.3 is not signed with a commercial code-signing certificate, so Windows cannot verify the publisher automatically. Compare the file hash on this page with <code>Get-FileHash</code> before running it. If the hashes match, choose <strong>More info › Run anyway</strong>.</p>
               </div>
             </details>
             <details>
@@ -285,7 +333,20 @@ Get-FileHash .\Pulse-Studio-Setup.exe -Algorithm SHA256</pre>
             <details>
               <summary>Is there a macOS or Linux download?</summary>
               <div class="faq-body">
-                <p>Not at the moment. Version 0.1.2 ships for 64-bit Windows only. You can build the Rust source yourself, but the packaged installers, shortcuts and bundled Windows tools target Windows.</p>
+                <p>Yes. Version 0.1.3 ships for Windows 10/11 (x64), Linux (x64 and arm64) and macOS 11 or newer (Apple Silicon and Intel). The Linux tar.gz includes FFmpeg and FFprobe; the macOS app bundle uses FFmpeg from Homebrew or <code>FFMPEG_PATH</code>. The Windows installer stays the main download on this page.</p>
+              </div>
+            </details>
+            <details>
+              <summary>How does the media downloader work?</summary>
+              <div class="faq-body">
+                <p>Click Download in the top bar of the editor and paste a YouTube or TikTok link. Check link reads the title and every quality that link offers. Pick a format (video: MP4, MKV, WebM, MOV; audio: MP3, M4A, AAC, ALAC, FLAC, WAV, OPUS, OGG Vorbis) and a quality, then download. The file is saved into your media folder and appears in the Media Pool.</p>
+                <p>On first use the app downloads yt-dlp from the official yt-dlp GitHub releases into its tools folder. A connection to the link's site is needed for each download. Download only media you have the right to save.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Can I still download older versions?</summary>
+              <div class="faq-body">
+                <p>Yes. Every earlier beta release stays available in the <a href="#older-versions" style="color:var(--ember-ink);font-weight:600">Older versions</a> section of this page, with its installer and portable files and hashes.</p>
               </div>
             </details>
             <details>
@@ -307,9 +368,49 @@ Get-FileHash .\Pulse-Studio-Setup.exe -Algorithm SHA256</pre>
         <div class="section-head center reveal">
           <p class="eyebrow"><span class="dot"></span>Older versions</p>
           <h2 class="section-title sm">Previous beta releases.</h2>
-          <p class="section-lead">Every earlier version of Pulse Studio stays here and can still be downloaded. Pick the version you want, then check its SHA-256 hash before you run it.</p>
+          <p class="section-lead">Every earlier version of Pulse Studio stays here and can still be downloaded. Pick the version you want, then check its SHA-256 hash before you run it. Linux and macOS packages for older releases can be built with the Linux and macOS builds workflow; any package built for an older tag is attached to that release on GitHub.</p>
         </div>
         <div class="older-list">
+          <article class="older-card reveal" id="v0-1-2">
+            <div class="older-head">
+              <div>
+                <h3>Beta 0.1.2</h3>
+                <p class="older-meta">Released 27 December 2026 · Older version, replaced by Beta 0.1.3</p>
+              </div>
+              <a class="older-release" href="https://github.com/chaos157/pulse-studio/releases/tag/v0.1.2" target="_blank" rel="noopener">Release on GitHub</a>
+            </div>
+            <p class="older-note">Guided tour for new users, plus the main-track magnet, steadier preview scrubbing, resizable masks with feather and 16 more effects from Beta 0.1.1.</p>
+            <div class="older-files">
+              <div class="older-file">
+                <div class="older-file-top"><strong>Installer</strong><span>Pulse-Studio-Setup.exe · 223 MB</span></div>
+                <div class="older-hash">
+                  <code id="sha-012-setup">add7c3dd7233f420edfb10a34e1c5bbc5b825c5b6c31e469126ff9cbd56db545</code>
+                  <button class="copy-btn" type="button" data-copy-target="sha-012-setup" aria-label="Copy Beta 0.1.2 installer SHA-256 hash">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <a class="btn btn-outline btn-sm" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.2/Pulse-Studio-Setup.exe" data-download aria-label="Download Beta 0.1.2 installer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                  Download installer
+                </a>
+              </div>
+              <div class="older-file">
+                <div class="older-file-top"><strong>Portable</strong><span>Pulse-Studio-Portable.exe · 221 MB</span></div>
+                <div class="older-hash">
+                  <code id="sha-012-portable">45994024e707816b403406f08e5265036718e81722a0d40e1567e8ad1b21ec41</code>
+                  <button class="copy-btn" type="button" data-copy-target="sha-012-portable" aria-label="Copy Beta 0.1.2 portable SHA-256 hash">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <a class="btn btn-outline btn-sm" href="https://github.com/chaos157/pulse-studio/releases/download/v0.1.2/Pulse-Studio-Portable.exe" data-download aria-label="Download Beta 0.1.2 portable">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                  Download portable
+                </a>
+              </div>
+            </div>
+          </article>
           <article class="older-card reveal" id="v0-1-1">
             <div class="older-head">
               <div>
@@ -418,7 +519,7 @@ Get-FileHash .\Pulse-Studio-Setup.exe -Algorithm SHA256</pre>
             <span>Pulse <em>Studio</em></span>
           </a>
           <p>A fast, local video editor for Windows. Real-time preview, deep controls and no cloud lock-in.</p>
-          <div class="footer-tags"><span>v0.1.2</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
+          <div class="footer-tags"><span>v0.1.3</span><span>Windows · Linux · macOS</span><span>MIT license</span><span>Works offline</span></div>
         </div>
         <div class="footer-col">
           <h3>Product</h3>

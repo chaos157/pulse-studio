@@ -195,7 +195,7 @@
         <div class="section-head reveal">
           <span class="section-kicker">Build from source</span>
           <h2 class="section-title">Clone it. Build it. Run it.</h2>
-          <p class="section-lead">You need Rust 1.92 or newer and Git. The standard build uses FFmpeg and FFprobe from your PATH; the bundled build embeds them into the EXE.</p>
+          <p class="section-lead">Pulse Studio builds on Windows, Linux and macOS with Rust 1.92 or newer and Git. The standard build uses FFmpeg and FFprobe from your PATH; bundled builds embed them into the app.</p>
         </div>
         <div class="build-grid">
           <article class="build-card reveal">
@@ -208,10 +208,10 @@
               </button>
               <pre class="code-block" id="cmd-build">git clone https://github.com/chaos157/pulse-studio.git
 cd pulse-studio
-cargo test
+cargo test --lib
 cargo build --release --bin pulse-studio</pre>
             </div>
-            <p class="build-note">The app is written to <span class="inline-code">target/release/pulse-studio.exe</span>. For v0.1.2, <span class="inline-code">cargo test</span> ran 48 tests: 48 passed, 0 failed. To run the app headless as a local web server for browser testing, pass <span class="inline-code">--server-only --port 4188</span>.</p>
+            <p class="build-note">The app is written to <span class="inline-code">target/release/pulse-studio.exe</span> on Windows and <span class="inline-code">target/release/pulse-studio</span> on Linux and macOS. For v0.1.3, <span class="inline-code">cargo test --lib</span> ran 61 tests: 61 passed, 0 failed, plus 6 setup wizard tests. To run the app headless as a local web server for browser testing, pass <span class="inline-code">--server-only --port 4188</span>.</p>
           </article>
 
           <article class="build-card reveal" style="--delay:90ms">
@@ -233,9 +233,25 @@ bash scripts/build-setup.sh
             </div>
             <p class="build-note">Run the build script from Git Bash or WSL. The setup project lives in <span class="inline-code">installer/</span> with its own Cargo manifest. The script's outputs are in <span class="inline-code">target/release</span>; copy the setup EXE to <span class="inline-code">dist/</span> for a release upload.</p>
           </article>
+          <article class="build-card reveal" style="--delay:180ms">
+            <h3>Linux &amp; macOS packages</h3>
+            <p>On Linux, install the GTK 3 and WebKit2GTK 4.1 development packages first. The Unix build script fetches static FFmpeg and FFprobe into <span class="inline-code">assets/tools/</span> on Linux and writes a tar.gz; on macOS it builds <span class="inline-code">Pulse Studio.app</span> and writes a zip (install FFmpeg with Homebrew). GitHub Actions runs the same script and can also build older tags.</p>
+            <div class="code-wrap">
+              <button class="copy-btn" type="button" data-copy-target="cmd-unix" aria-label="Copy Linux and macOS build commands">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+                <span>Copy</span>
+              </button>
+              <pre class="code-block" id="cmd-unix"><span class="c"># Linux or macOS</span>
+bash scripts/build-unix.sh
+
+<span class="c"># GitHub Actions: build and attach to a release</span>
+gh workflow run unix-builds.yml -f tag=v0.1.3 -f upload_release=true</pre>
+            </div>
+            <p class="build-note">Linux output: <span class="inline-code">dist/Pulse-Studio-Linux-x64.tar.gz</span> (or <span class="inline-code">-arm64</span>). macOS output: <span class="inline-code">dist/Pulse-Studio-macOS-arm64.zip</span> or <span class="inline-code">-x64.zip</span>. Older tags without the script are packaged as plain files that need system FFmpeg.</p>
+          </article>
         </div>
         <div class="notice reveal" style="margin-top:22px">
-          <p><strong>Windows command-line options.</strong> <span class="inline-code">pulse-studio --server-only</span> runs just the local server, <span class="inline-code">--port &lt;port&gt;</span> picks a fixed loopback port, and <span class="inline-code">--data-dir &lt;folder&gt;</span> points the app at a different library folder. The setup wizard also supports <span class="inline-code">--silent</span> and <span class="inline-code">--install-dir &lt;folder&gt;</span>.</p>
+          <p><strong>Command-line options.</strong> <span class="inline-code">pulse-studio --server-only</span> runs just the local server, <span class="inline-code">--port &lt;port&gt;</span> picks a fixed loopback port, and <span class="inline-code">--data-dir &lt;folder&gt;</span> points the app at a different library folder. The setup wizard on Windows also supports <span class="inline-code">--silent</span> and <span class="inline-code">--install-dir &lt;folder&gt;</span>.</p>
         </div>
       </div>
     </section>
@@ -246,7 +262,7 @@ bash scripts/build-setup.sh
           <div class="reveal">
             <span class="section-kicker">Data &amp; privacy</span>
             <h2>Where your work lives.</h2>
-            <p>Pulse Studio keeps everything in one visible data folder. The default is <span class="inline-code">%USERPROFILE%\Videos\Pulse Studio</span>. Set <span class="inline-code">PULSE_DATA_DIR</span> to put it somewhere else; the older <span class="inline-code">CUTFLOW_DATA_DIR</span> variable still works.</p>
+            <p>Pulse Studio keeps everything in one visible data folder. The default is <span class="inline-code">%USERPROFILE%\Videos\Pulse Studio</span> on Windows and <span class="inline-code">~/Videos/Pulse Studio</span> on Linux and macOS. Set <span class="inline-code">PULSE_DATA_DIR</span> to put it somewhere else; the older <span class="inline-code">CUTFLOW_DATA_DIR</span> variable still works.</p>
             <ul class="check-list spaced">
               <li>The local server binds to <span class="inline-code">127.0.0.1</span> only and uses an ephemeral port.</li>
               <li>The app has no telemetry, analytics, account system or cloud sync.</li>
@@ -264,7 +280,8 @@ bash scripts/build-setup.sh
               <li><code>graphs/</code><span>custom Bezier curve library</span></li>
               <li><code>exports/</code><span>finished MP4 files by default</span></li>
               <li><code>shortcuts.json · settings.json</code><span>bindings, themes and folders</span></li>
-              <li><code>tools/</code><span>unpacked FFmpeg and FFprobe for bundled builds</span></li>
+              <li><code>tools/</code><span>unpacked FFmpeg and FFprobe, plus yt-dlp for the media downloader</span></li>
+              <li><code>downloads/</code><span>temporary files from the media downloader, removed after import</span></li>
             </ul>
           </div>
         </div>
@@ -325,8 +342,8 @@ bash scripts/build-setup.sh
             <img src="assets/logo.svg" width="34" height="34" alt="">
             <span>Pulse <em>Studio</em></span>
           </a>
-          <p>A fast, local video editor for Windows. Real-time preview, deep controls and no cloud lock-in.</p>
-          <div class="footer-tags"><span>v0.1.2</span><span>Windows x64</span><span>MIT license</span><span>Works offline</span></div>
+          <p>A fast, local video editor for Windows, Linux and macOS. Real-time preview, deep controls and no cloud lock-in.</p>
+          <div class="footer-tags"><span>v0.1.3</span><span>Windows · Linux · macOS</span><span>MIT license</span><span>Works offline</span></div>
         </div>
         <div class="footer-col">
           <h3>Product</h3>
